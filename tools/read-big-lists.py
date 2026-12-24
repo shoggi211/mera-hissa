@@ -52,7 +52,7 @@ def pdf_rows(data, c):
     with pymupdf.open(stream=data, filetype='pdf') as d:
         for number, page in enumerate(d, 1):
             turn = page.rotation_matrix
-            words = [(*(pymupdf.Rect(w[:4]) * turn), w[4]) for w in page.get_text('words')]
+            words = [(*(pymupdf.Rect(w[:4]) * turn), w[4]) for w in (c['words'](page) if 'words' in c else None) or page.get_text('words')]
             rows = sorted((w for w in words if ax0 <= w[0] < ax1 and w[1] >= c.get('below', 0) and pattern.fullmatch(w[4])), key=lambda w: w[1])
             if c['mode'] == 'centred':
                 edges = row_edges([(w[1] + w[3]) / 2 for w in rows], {(round(w[1], 1), round(w[3], 1)) for w in words})

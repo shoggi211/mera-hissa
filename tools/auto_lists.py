@@ -72,7 +72,7 @@ def choose(heads, cols):
 
 def cut(n, head):
     """'Name and address' in one cell: keep what comes before the address."""
-    return re.split(r'\n|,|\d|\b[CSDW]/O\b', n)[0].strip() if re.search('address', head, re.I) else n
+    return re.split(r'\n|,|\d|\b[CSDW]/O\b|\bA/C\b', n)[0].strip() if re.search('address', head, re.I) else n
 
 
 def merge(xs, gap):
@@ -83,13 +83,70 @@ def merge(xs, gap):
     return out
 
 
+# Some PDFs leave out the table that says which letter each shape is, so copied text comes out scrambled ("EĂŵĞ" is Name).
+# The shape numbers are fixed for each font family, so they can be turned back exactly. Calibri has its own order; Arial, Times and others are 29 off.
+CALIBRI = {3: ' ', **dict(zip([4, 17, 18, 24, 28, 38, 39, 44, 47, 58, 60, 62, 68, 69, 75, 87, 89, 90, 94, 100, 104, 115, 116, 121, 122, 127], 'ABCDEFGHIJKLMNOPQRSTUVWXYZ')),
+           **dict(zip([258, 271, 272, 282, 286, 296, 336, 346, 349, 361, 364, 367, 373, 374, 381, 393, 395, 396, 400, 410, 437, 448, 449, 454, 455, 460], 'abcdefghijklmnopqrstuvwxyz')),
+           **{1004 + i: str(i) for i in range(10)}, 856: '.', 853: ',', 882: '-', 876: '/', 895: ')', 894: '(', 920: '&', 855: ':', 859: "'"}
+SHIFT = {**{i: chr(i + 29) for i in range(3, 98)}, 32: " "}
+PLAIN = set('NAME FOLIO SHARES AMOUNT DIVIDEND INVESTOR FIRST LAST MIDDLE HOLDER ADDRESS INDIA BANK LIMITED DATE TRANSFER IEPF COMPANY UNPAID UNCLAIMED FINAL INTERIM SHAREHOLDER'.split())
+
+
+def sense(text):
+    """How many words in the text are ones we know."""
+    w = [x for x in re.findall('[A-Z]+', text.upper()) if len(x) > 2]
+    return sum(x in PLAIN or x in KNOWN for x in w) / len(w) if len(w) > 4 else 0
+
+
+def unscramble(page):
+    """The page's words with scrambled fonts turned back, or None when the text is fine or cannot be helped."""
+    import pymupdf
+    words = page.get_text('words'); long = [w for w in words if len(w[4]) > 3]
+    if len(long) > 9 and sum(w[2] - w[0] < 0.04 * len(w[4]) * (w[3] - w[1]) for w in long) > 0.8 * len(long):
+        # letters printed on top of each other: the usual reading takes a doubled letter for a repeat and drops it (POOJA, POJA)
+        out = []
+        for sp in page.get_texttrace():
+            x, y0, _, y1 = sp['chars'][0][3]
+            for k, w in enumerate(''.join(chr(c[0]) for c in sp['chars']).split()): out.append((x + 0.05 * k, y0, x + 0.05 * k + 0.04, y1, w))
+        return out
+    # a sound heading can sit above scrambled rows, so look for words with signs or odd letters inside them, not only for words we know
+    odd = sum(bool(re.search(r'[A-Z][$%&\'()*+<>/\\^][A-Z$%&\'()*+<>/\\^]|[\x01-\x08\x0e-\x1f\u0100-\u0400]|[$%+][A-Z$%+\d]*[$%+]', w[4])) for w in long)
+    if odd < 0.15 * len(long) and sense(page.get_text()) > 0.2: return None
+    raw = page.get_text('rawdict', flags=pymupdf.TEXT_CID_FOR_UNKNOWN_UNICODE | pymupdf.TEXT_PRESERVE_WHITESPACE)
+    odd_one = lambda c: ord(c['c']) < 32 or ord(c['c']) > 255
+    lines = [[(sp['font'] + ('?' if any(map(odd_one, sp['chars'])) else ''), {**c, 'size': sp['size']}) for sp in l['spans'] for c in sp['chars']] for b in raw['blocks'] for l in b.get('lines', [])]
+    text = collections.defaultdict(str)
+    for l in lines:
+        for f in {f for f, _ in l}: text[f] += ''.join(c['c'] for g, c in l if g == f) + '\x03'
+    table = {}
+    for f, t in text.items():
+        best = max(((sense(''.join(m.get(ord(c), ' ') for c in t)), k) for k, m in enumerate((CALIBRI, SHIFT))), key=lambda x: x[0])
+        if best[0] > max(0.3, 2 * sense(t)): table[f] = (CALIBRI, SHIFT)[best[1]]
+    if not table: return None
+    for f in text: # short headings follow the main font of the same family; one page can hold a sound and a scrambled font of the same name
+        near = [g for g in table if g.split('-')[0].split('+')[-1][:5] == f.split('-')[0].split('+')[-1][:5]]
+        if f not in table and near and (f[-1] == '?' or sense(text[f]) < 0.2): table[f] = table[near[0]]
+    out = []
+    for l in lines:
+        word, box = '', None
+        for f, c in l:
+            ch = table[f].get(ord(c['c']), ' ' if ord(c['c']) < 32 else '') if f in table else c['c']; b = c['bbox']
+            side = max(b[0] - box[2], b[1] - box[3], box[1] - b[3]) if box else 0 # the gap, whichever way the page is turned
+            if box and (not ch.strip() or side > 0.25 * c['size'] or b[2] < box[0]):
+                if word: out.append((*box, word))
+                word, box = '', None
+            if ch.strip(): word += ch; box = [min(box[0], b[0]), min(box[1], b[1]), max(box[2], b[2]), max(box[3], b[3])] if box else list(b)
+        if word: out.append((*box, word))
+    return out
+
+
 GLUED = re.compile(r'((?:IN)?\d{8,}\S*?)([A-Za-z]{2,}\S*)')
 
 
 def turned(page):
     import pymupdf
     m, out = page.rotation_matrix, []
-    for w in page.get_text('words'):
+    for w in unscramble(page) or page.get_text('words'):
         r = (pymupdf.Rect(w[:4]) * m) if page.rotation else w; t = w[4]; g = GLUED.fullmatch(t)
         if g and len(g[2]) > 1: # a long account number that runs into the name beside it
             x = r[0] + (r[2] - r[0]) * len(g[1]) / len(t)
@@ -153,6 +210,8 @@ def from_grids(pages):
             if j not in heads:
                 near = [(abs(x - y), t) for y, t in seen if abs(x - y) < 12]
                 if near: heads[j] = min(near)[1]
+        for j in cols: # "SUNIL KUMAR 18218 BANK OF INDIA": a bank account sits in the name's cell, so cut at the number
+            if sum(bool(re.match(r'[^\d]{4,}\s(\d{2,}.*[A-Z]{3}|A/C\b)', t)) for t in cols[j]) > 0.5 * len(cols[j]): heads[j] = heads.get(j, '') + ' address'
         for j in cols: cols[j] = [cut(t, heads.get(j, '')) for t in cols[j]]
         pick = choose(heads, cols)
         if not pick: how = 'lines: some without a name column'; continue
@@ -299,7 +358,7 @@ def read_pdf(data, limit=150):
         o = pymupdf.open(); 
         for i, _ in pages: o.insert_pdf(d, from_page=i - 1, to_page=i - 1, links=False, annots=False)
         n = [i for i, _ in pages]
-        out += [(n[j - 1], s) for j, s in big.pdf_rows(o.tobytes(), c)]; how.add(c['mode'] + (' clipped' if c['clipped'] else ''))
+        out += [(n[j - 1], s) for j, s in big.pdf_rows(o.tobytes(), {**c, 'words': unscramble})]; how.add(c['mode'] + (' clipped' if c['clipped'] else ''))
     return sorted(out, key=lambda x: x[0]), '+'.join(sorted(how)), len(d), scans
 
 

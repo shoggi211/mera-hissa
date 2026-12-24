@@ -7,6 +7,8 @@
 import collections, glob, gzip, io, json, os, re, sys, zipfile
 
 SHARES = re.compile(r'folio|dividend|iepf|investor education|unclaimed|un-?paid|share ?holder|dp ?id|client id|warrant', re.I)
+SHARES_MOVED = re.compile(r'\bshares\s+(?:\w+\s+){0,5}?transfer\w*\s+(?:\w+\s+){0,4}?(?:iepf|investor)', re.I) # not 'unpaid dividend transferred to IEPF', which is money, not shares
+MONEY_MOVED = re.compile(r'dividend\s+amounts?\s+transfer', re.I)
 OTHER = re.compile(r'provident|gratuity|employee|staff|candidate|vendor|dealer|distributor|director identification|scrutini[sz]er|attendance|fixed deposit|kyc', re.I)
 STOP = set('LIMITED LTD THE AND INDIA INDIAN COMPANY CO OF INDUSTRIES CORPORATION PRIVATE PVT ENTERPRISES'.split())
 SMALL = {'and', 'of', 'the', 'for'}
@@ -15,11 +17,15 @@ SMALL = {'and', 'of', 'the', 'for'}
 WORDS = set('SUN ION JAY RAJ NEW OIL TEA GAS RAM OM LUX CAN AIR ALL SKY MAN SEA SAT JAI SRI AGE BIG INK TIP ACE ONE RED TOP KAY LEE RAY THE SAI ZEN ALU'.split())
 CAPS = set('ICICI IDFC IFCI RACL IDBI ITDC CEAT GOCL KDDL NACL NESCO HOEC TAAL'.split())
 # websites shared by several companies, where the link or the heading settles whose list it is
-WHOSE = {'hbportfolio.com': 'HB Portfolio', 'mukand.com': 'Mukand', 'religare.com': 'Religare Enterprises', 'indiabulls.com': 'Indiabulls'}
+WHOSE = {'pidilite.com': 'Pidilite Industries Limited', 'hbportfolio.com': 'HB Portfolio', 'mukand.com': 'Mukand', 'religare.com': 'Religare Enterprises', 'indiabulls.com': 'Indiabulls'}
 
 # on shared websites, a registration number or short name in the link says it as clearly
-IN_LINK = [('L27104MH1973PLC016350|-KSL\\.pdf', 'KALYANI STEELS LTD'), ('IEPF-2_ITDC_', 'INDIA TOURISM DEVELOPMENT CORPORATION LIMITED'), ('HARIYANA(%20| )SHIP', 'HARIYANA SHIP-BREAKERS LIMITED'), ('/PPPL-List', 'PUDUMJEE PAPER PRODUCTS LIMITED')]
+IN_LINK = [('/RHL_', 'Rane Holdings Limited'), ('BHIL', 'Bajaj Holdings & Investment Limited'), ('DSIL|Statment-of-unpaid', 'Dwarikesh Sugar Industries Limited'), ('TexRail', 'Texmaco Rail & Engineering Limited'), ('INVST_REPORT_21072025_422', 'Gallantt Ispat Limited'), ('L27104MH1973PLC016350|-KSL\\.pdf', 'KALYANI STEELS LTD'), ('IEPF-2_ITDC_', 'INDIA TOURISM DEVELOPMENT CORPORATION LIMITED'), ('HARIYANA(%20| )SHIP', 'HARIYANA SHIP-BREAKERS LIMITED'), ('/PPPL-List', 'PUDUMJEE PAPER PRODUCTS LIMITED')]
 
+# A list that prints the company's registration number needs no guessing.
+BY_CIN = {'L35999TN1936PLC002202': 'Rane Holdings Limited', 'L45202PB2006PLC029968': 'Nahar Capital and Financial Services Limited', 'L36100MH2010PLC292722': 'Borosil Limited',
+          'L17118RJ1984PLC003173': 'Sangam (India) Limited', 'L99999MH1863PLC000002': 'Bombay Burmah Trading Corporation Limited', 'L72200PN1988PLC068972': 'Indo Count Industries Limited',
+          'L21098PN2015PLC153717': 'Pudumjee Paper Products Limited', 'L27104MH1973PLC016350': 'Kalyani Steels Ltd', 'L15420PN1933PLC133303': 'Tilaknagar Industries Limited'}
 KEPT = 'data/archive-work/lists-read.json'
 
 
@@ -36,12 +42,24 @@ def nice(n):
     return re.sub(r'( (Private|Pvt|Limited|Ltd)\b\.?)+$', '', ' '.join(out))
 
 
+def tidy(n):
+    """Takes off what the list printed around a name: a row or share number, a bank account, a zero typed for the letter O. None when it is no name."""
+    if not re.search(r'[\d\\]', n): return n
+    n = re.sub(r'(?<=[A-Za-z])0+(?=[A-Za-z])|(?<=[A-Za-z]{2})0$', lambda m: 'O' * len(m[0]), n)
+    n = re.sub(r'\s+(SB\s+|A/C\s.*?)?\d+\s.*\bBANK\b.*$', '', re.sub(r'^\d+[\s.)]+(?=[A-Za-z])', '', n), flags=re.I)
+    if not re.search(r'\b(FUND|TRUST|SCHEME|MF|SERIES|PLAN)\b', n, re.I): n = re.sub(r'(?<=[A-Za-z.])[\s,\-]*\d[\d.,/\-]*[A-Z]?\W*$', '', n)
+    n = n.strip(' ,-/')
+    return None if '\\' in n or len(re.findall(r'\d', n)) > 3 or len(re.findall('[A-Za-z]', n)) < 3 else n
+
+
 def first_text(b):
     """The top of the first page or sheet, to see what the list is and whose."""
     try:
         if b'%PDF' in b[:1024]:
             import pymupdf
-            d = pymupdf.open(stream=b, filetype='pdf'); return ' '.join(d[i].get_text() for i in range(min(2, len(d))))[:9000]
+            from auto_lists import unscramble
+            d = pymupdf.open(stream=b, filetype='pdf')
+            return ' '.join(' '.join(w[4] for w in fixed) if (fixed := unscramble(d[i])) else d[i].get_text() for i in range(min(2, len(d))))[:40000]
         if b[:4] == b'PK\x03\x04':
             z = zipfile.ZipFile(io.BytesIO(b))
             if any(n.startswith('xl/') for n in z.namelist()):
@@ -54,6 +72,25 @@ def first_text(b):
             return ' '.join(str(x) for s in list(sheets(b).values())[:3] for r in sorted(s)[:25] for x in s[r].values())[:9000]
     except Exception: pass
     return b[:3000].decode('latin1') if b[:1] not in (b'P', b'\xd0', b'%') else ''
+
+
+def top_of(path):
+    from auto_lists import KNOWN, known as learn
+    KNOWN or learn('data')
+    with open(path, 'rb') as h: return first_text(h.read())
+
+
+def tops(folder, ids):
+    """The first page of every new list, several files at a time, kept beside the originals so that packing again is quick."""
+    from concurrent.futures import ProcessPoolExecutor
+    store = folder + '/first-pages.json'; have = {}
+    if os.path.exists(store):
+        with open(store, encoding='utf-8') as f: have = json.load(f)
+    ids = [i for i in ids if i not in have]
+    if ids:
+        with ProcessPoolExecutor(6) as pool: have.update(zip(ids, pool.map(top_of, [f'{folder}/{i}.bin' for i in ids], chunksize=4)))
+        with open(store, 'w', encoding='utf-8') as f: json.dump(have, f, ensure_ascii=False)
+    return have
 
 
 def owner(site_companies, text):
@@ -93,25 +130,32 @@ def main(auto, index, folder):
         with open(f, encoding='utf-8') as h: l = json.load(h)
         i = len(lists); lists.append({k: l[k] for k in ('id', 'company', 'title', 'source', 'year', 'unit', 'trail', 'years') if k in l}); lists[i].setdefault('year', max(years_in(l['title']), default=0))
         for n in l['names']: names[n['n']].append((i, n['p'], n.get('t')))
+    def put(found, i):
+        for n, p in found:
+            n = tidy(n)
+            if n and (not names[n] or names[n][-1][0] != i): names[n].append((i, p, None))
     left, same = [], {re.sub(r'\W|limited$', '', l['company'].lower()): l['company'] for l in lists}
+    here = {os.path.basename(f)[:-5] for f in glob.glob(auto + '/*.json')}
+    text_of = tops(folder, sorted(i for i in src if i in here and i not in known and os.path.exists(f'{folder}/{i}.bin')))
     for f in sorted(glob.glob(auto + '/*.json')):
         with open(f, encoding='utf-8') as h: m = json.load(h)
         if m['verdict'] != 'good': continue
         if m['file'] in known:
             i = len(lists); lists.append(known[m['file']]); same.setdefault(re.sub(r'\W|limited$', '', known[m['file']]['company'].lower()), known[m['file']]['company'])
-            for n, p in m['list']: names[n].append((i, p, None))
+            put(m['list'], i)
             continue
         if m['file'] not in src: why['left out before'] += 1; continue
         r = src[m['file']]
-        with open(f"{folder}/{m['file']}.bin", 'rb') as h: text = first_text(h.read())
+        text = text_of[m['file']]
         label = re.sub(r'%20|[_\-+.]+', ' ', r['url'].split('/')[-1]) + ' ' + r['text']
-        company = WHOSE.get(r['site']) or next((n for p, n in IN_LINK if re.search(p, r['url'])), None) or owner(by.get(r['site']) or [r['company']], text[:1500] + ' ' + label)
+        company = WHOSE.get(r['site']) or next((n for p, n in IN_LINK if re.search(p, r['url'])), None) or next((n for c, n in BY_CIN.items() if c in text), None) or owner(by.get(r['site']) or [r['company']], text[:1500] + ' ' + label)
         reason = 'company unclear' if not company else 'not a shareholder list' if not SHARES.search(text + label) or len(OTHER.findall(label + text[:500])) > 1 else ''
         if reason: why[reason] += 1; left.append((reason, r['site'], m['names'])); continue
-        y, said = year_of(r, label, text); moved = re.search(r'iepf|transfer|investor education', label + ' ' + text[:1500], re.I) and not re.search(r'dividend', label, re.I)
+        y, said = year_of(r, label, text); moved = not MONEY_MOVED.search(text) and re.search(r'iepf|transfer|investor education', label + ' ' + text[:1500], re.I) and not re.search(r'dividend', label, re.I) or SHARES_MOVED.search(text)
         i = len(lists); lists.append({'id': m['file'], 'company': same.setdefault(re.sub(r'\W|limited$', '', nice(company).lower()), nice(company)), 'title': ('Shares moved or due to move to the government fund' if moved else 'Unpaid dividend list') + (f', {said}' if said else ''), 'source': r['url'], 'year': y, **({'unit': 'row'} if m['unit'] == 'row' else {})})
-        for n, p in m['list']: names[n].append((i, p, None))
+        put(m['list'], i)
     with open(KEPT, 'w', encoding='utf-8') as f: json.dump(lists, f, ensure_ascii=False, separators=(',', ':'))
+    names = {n: v for n, v in names.items() if v}
     total, kind = sum(map(len, names.values())), [(l['company'], l['title'].startswith('Shares')) for l in lists]
     for n, places in names.items():
         best = {}

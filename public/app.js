@@ -105,12 +105,15 @@ start:()=>`<section class="scr start">${RAYS}${BIG}
   <div class="foot">${next('Search by name','search')}<div class="two"><button class="quiet" data-go="say">I have a certificate</button><button class="quiet" data-sample>See a sample claim</button></div>
     <p class="vow">We never ask for PAN, Aadhaar or bank numbers.</p></div></section>`,
 
-search:S=>{const T=micText(S,S.q?'Say it again':'Say the name','In any language. Or tap the line and type.'),r=S.hits;
+search:S=>{const ONLY=(S,r)=>r.more||S.only?`<label class="fld plain"><span>Company, if you remember it</span><input data-only value="${esc(S.only)}" autocomplete="off" spellcheck="false" maxlength="80" enterkeyhint="search"></label><button class="quiet" data-search>${S.searching?'Looking':'Show that company'}</button>`:'';
+  const T=micText(S,S.q?'Say it again':'Say the name','In any language. Or tap the line and type.'),r=S.hits;
   return page('search',`<h1>Whose shares might they be?</h1>${r?'':'<p class="hint">Type the full name of the person who bought them.</p>'}
   <label class="fld plain"><span>Name</span><input data-q value="${esc(S.q)}" autocomplete="off" spellcheck="false" maxlength="80" enterkeyhint="search"></label>
   ${r?'':micButton(S,T)}${S.oops?`<p class="oops" role="alert">${S.oops}</p>`:''}
-  ${!r?'':r.results.length?`<div role="status"><h2 class="count">${r.results.length===1?'One possible match':r.results.length+' possible matches'}</h2><p class="note">Other people can share a name. We looked through ${r.names.toLocaleString('en-IN')} names from ${r.companies.length} ${r.companies.length===1?'company':'companies'}. Open the list to check the folio number or address before you go on.</p></div>
-   ${r.results.map((h,i)=>`<div class="hit"><small>${MATCH[h.match]}</small><h2>${esc(nice(h.name))}</h2><p>${esc(h.company)}. ${esc(h.title)}${h.page?`, ${h.unit||'page'} ${h.page}`:''}.</p>${about(h)?`<p class="note">${about(h)}</p>`:''}<div class="act"><a href="${esc(h.url)}${isPdf(h.url)&&h.page?`#page=${h.page}`:''}" target="_blank" rel="noopener noreferrer">${isPdf(h.url)?'Open':'Download'} the list</a><button data-hit="${i}">This could be ours</button></div></div>`).join('')}${r.more?'<p class="note">There are more. Add a middle name or initial to narrow it down.</p>':''}`
+  ${!r?'':r.results.length?`<div role="status"><h2 class="count">${r.results.length===1?'One possible match':r.results.length+' possible matches'}</h2><p class="note">Other people can share a name. We looked through ${r.names.toLocaleString('en-IN')} entries from ${r.companies.length} ${r.companies.length===1?'company':'companies'}. Open the list to check the folio number or address before you go on.</p></div>
+   ${ONLY(S,r)}
+   ${r.results.map((h,i)=>`<div class="hit"><small>${MATCH[h.match]}</small><h2>${esc(nice(h.name))}</h2><p>${esc(h.company)}. ${esc(h.title)}${h.page?`, ${h.unit||'page'} ${h.page}`:''}.</p>${about(h)?`<p class="note">${about(h)}</p>`:''}<div class="act"><a href="${esc(h.url)}${isPdf(h.url)&&h.page?`#page=${h.page}`:''}" target="_blank" rel="noopener noreferrer">${isPdf(h.url)?'Open':'Download'} the list</a><button data-hit="${i}">This could be ours</button></div></div>`).join('')}${r.more?'<p class="note">There are more. Add the company above, or a middle name, to narrow it down.</p>':''}`
+   :S.only?`${ONLY(S,r)}<div class="hit" role="status"><h2>Not under that company</h2><p>Check how the company is spelt, or clear it to see every match for this name.</p></div>`
    :`<div class="hit" role="status"><h2>No match in our lists yet</h2><p>That doesn’t mean there’s nothing. So far we’ve read lists from ${r.companies.length} ${r.companies.length===1?'company':'companies'}, and there are over a thousand more.</p><details><summary>Companies we’ve read</summary><p>${esc([...r.companies].sort().join(', '))}.</p></details><div class="act"><a href="${IEPF}" target="_blank" rel="noopener noreferrer">Search the government’s site (needs a login)</a></div></div>`}`,
   r?`<button class="go" data-again>Search another name</button><button class="quiet" data-go="say" data-carry>I know the company already</button>`:`<button class="go" data-search ${S.q.trim()&&!S.mic&&!S.searching?'':'disabled'}>${S.searching?'Looking':'Search the lists'}</button>`)},
 
@@ -176,7 +179,7 @@ function letter(S){
 
 /* ---------- state and wiring ---------- */
 const fresh=()=>({at:'start',name:'',company:'',shares:'',year:'',pan:'',demat:'',death:'',whose:'',sign:'',have:{},closed:{},
-  q:'',hits:null,searching:false,from:null,mic:'',heard:'',inked:null,oops:'',lang:'en-IN',said:{},kind:'',check:'',checking:false,asked:false,playing:''});
+  q:'',only:'',hits:null,searching:false,from:null,mic:'',heard:'',inked:null,oops:'',lang:'en-IN',said:{},kind:'',check:'',checking:false,asked:false,playing:''});
 const SAMPLE={name:'Sunita Sharma',company:'ITC Limited',shares:'50',year:'2007',pan:'Sunita Verma',demat:'Sunita Verma',death:'Sunita Sharma',sample:true};
 let S=fresh(),trail=[];
 const root=document.getElementById('root');
@@ -267,7 +270,7 @@ async function compare(){
 async function find(){
   if(!S.q.trim()||S.searching)return;
   drop();S.searching=true;S.oops='';draw(1);const q=S.q;
-  try{const r=await ask('search',{name:q});if(S.q!==q||S.at!=='search')return;S.hits=r}
+  try{const r=await ask('search',{name:q,...(S.only.trim()&&{company:S.only})});if(S.q!==q||S.at!=='search')return;S.hits=r}
   catch(e){S.oops=e.message}
   finally{S.searching=false;if(S.at==='search'){draw();S.hits&&root.querySelector('.go').focus({preventScroll:true})}}
 }
@@ -283,7 +286,7 @@ document.addEventListener('click',e=>{
   if(d.hear)return hear(d.hear);
   if('compare'in d)return compare();
   if('search'in d)return find();
-  if('again'in d){Object.assign(S,{hits:null,q:'',heard:'',oops:''});draw();return refocus('[data-q]')}
+  if('again'in d){Object.assign(S,{hits:null,q:'',only:'',heard:'',oops:''});draw();return refocus('[data-q]')}
   if(d.hit){const h=S.hits.results[d.hit],keep={at:'search',q:S.q,hits:S.hits};S=Object.assign(fresh(),keep,{name:nice(h.name),company:h.company,from:{name:h.name,company:h.company,title:h.title,page:h.page,unit:h.unit}});return go('say')}
   if('rekind'in d){quiet();Object.assign(S,{kind:'',check:'on',asked:true});return draw(1)}
   if(d.kind){S.kind=d.kind;S.closed.name=false;draw(1);return translate()}
@@ -294,11 +297,12 @@ document.addEventListener('click',e=>{
     const done=m=>{S.copied=m;draw(1);refocus('[data-copy]')};
     (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>done('Letter copied'),()=>done('Couldn’t copy. Select the text instead'));}
 });
-document.addEventListener('keydown',e=>{if(e.key==='Enter'&&'q'in e.target.dataset){e.preventDefault();find()}});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&('q'in e.target.dataset||'only'in e.target.dataset)){e.preventDefault();find()}});
 document.addEventListener('change',e=>{if('lang'in e.target.dataset){quiet();S.lang=e.target.value;S.oops='';draw(1);refocus('[data-lang]');translate()}});
 document.addEventListener('input',e=>{
   const t=e.target,d=t.dataset;
-  if('q'in d){S.q=t.value;S.oops='';if(S.hits){S.hits=null;draw(1);const i=root.querySelector('[data-q]');i.focus();i.setSelectionRange(i.value.length,i.value.length)}else root.querySelector('.go').disabled=!S.q.trim()||!!S.mic}
+  if('only'in d)return S.only=t.value;
+  if('q'in d){S.q=t.value;S.only='';S.oops='';if(S.hits){S.hits=null;draw(1);const i=root.querySelector('[data-q]');i.focus();i.setSelectionRange(i.value.length,i.value.length)}else root.querySelector('.go').disabled=!S.q.trim()||!!S.mic}
   if(d.f){S[d.f]=t.value;S.sample=false;if(d.f==='name')unjudge();root.querySelector('.go').disabled=!filled(S)||!!S.mic}
   if(d.l){S.name=[...root.querySelectorAll('.word')].map(w=>[...w.querySelectorAll('input')].map(i=>i.value).join('')).filter(Boolean).join(' ');unjudge();if(t.value)(t.nextElementSibling||t).focus()}
   if(d.n){S[d.n]=t.value;unjudge();quiet();

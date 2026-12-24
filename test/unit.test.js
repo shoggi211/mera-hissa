@@ -103,6 +103,9 @@ test('search: exact names are free and newest first, and two years of one list s
   const { search } = await import('../lib/lists.js');
   const lists = Array.from({ length: 30 }, (_, i) => ({ year: 2000 + i, names: [{ n: 'MEERA PILLAI', p: 1 }] }));
   const many = await search(lists, 'Meera Pillai'); assert.equal(many.results.length, 20); assert.equal(many.more, true); assert.equal(many.results[0].list, 29); assert.equal(asked.length, n);
+  lists.forEach((l, i) => { l.company = i === 4 ? 'Example Steel Works' : 'Other Mills'; });
+  const one = await search(lists, 'Meera Pillai', { company: 'steel ex' }); assert.deepEqual([one.results.map(r => r.list), one.more], [[4], false]);
+  assert.equal((await search(lists, 'Meera Pillai', { company: 'Nobody' })).results.length, 0);
 });
 test('server: bad requests, private files and the key stay out of reach', async () => {
   assert.equal((await post('names', { names: ['one'] })).status, 400);

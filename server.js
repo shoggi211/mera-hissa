@@ -13,7 +13,7 @@ const { SarvamError } = await import('./lib/sarvam.js');
 const { compare } = await import('./lib/names.js');
 const { plain } = await import('./public/names.js');
 const { hearCertificate } = await import('./lib/certificate.js');
-const { loadLists, search, warm } = await import('./lib/lists.js');
+const { loadLists, search, warm, entries } = await import('./lib/lists.js');
 const { known, adviceText, adviceAudio, nameAudio } = await import('./lib/voice.js');
 
 const PUBLIC = join(HERE, 'public');
@@ -77,12 +77,12 @@ const API = {
     })) };
   },
   async search(req) {
-    const name = aName((await json(req)).name);
+    const asked = await json(req), name = aName(asked.name), company = asked.company ? aName(asked.company) : '';
     if (plain(name).split(' ').length < 2) throw new Refused(400, 'one_word');
-    const { results, more } = await search(LISTS, name);
+    const { results, more } = await search(LISTS, name, { company });
     // The list's own page is linked, so people check addresses and folio numbers there and never here.
     const from = l => ({ company: l.company, title: l.title, url: l.source, year: l.year, ...(l.unit && { unit: l.unit }), ...(l.trail === 'left' && { left: l.years }) });
-    return { results: results.map(({ list, both, ...r }) => ({ ...r, ...from(LISTS[list]), ...(both && { both: LISTS[list].years }) })), more, companies: [...new Set(LISTS.map(l => l.company))], names: LISTS.reduce((n, l) => n + l.names.length, 0) };
+    return { results: results.map(({ list, both, ...r }) => ({ ...r, ...from(LISTS[list]), ...(both && { both: LISTS[list].years }) })), more, companies: [...new Set(LISTS.map(l => l.company))], names: entries(LISTS) };
   },
   async advice(req) {
     const { kind, lang } = await json(req);
