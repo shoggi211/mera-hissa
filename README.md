@@ -42,12 +42,12 @@ Checked on 24 and 25 December 2026:
 - These three have text inside, so a free reader on our own computer can do them too. It gave the same name as Document AI on 1,767 of 1,768 rows.
 - 30 more lists, read for free on our own computer. With the first three, that is 173,485 names from 30 companies, counting each name once per list.
 - 13 of the 30 number their rows. In 12 of them we read every number. ITC's saved copy has 49 gaps in 34,001.
-- Thousands more, read on 25 December by a reader that works out the layout itself, including lists from NTPC, ONGC, HPCL, GAIL, Titan, ACC, Britannia and Petronet LNG. In all: 5,366 lists with 1,17,60,009 entries, from 670 companies. The app keeps each name's newest place per company and kind of list, which leaves 45,81,955 entries and 23,53,921 different names.
+- Thousands more, read on 25 December by a reader that works out the layout itself, including lists from NTPC, ONGC, HPCL, GAIL, Titan, ACC, Britannia and Petronet LNG. In all: 5,397 lists with 1,22,85,172 entries, from 670 companies. The app keeps each name's newest place per company and kind of list, which leaves 46,44,480 entries and 23,80,658 different names.
 - That took about 6,800 downloaded files (9.4 GB). The rest were left out: no names found, names that looked wrong, scans or damaged files, employee fund lists, and lists where a shared website did not say which company they belong to.
 - Looking at pictures of the pages found faults that counting could not: words chopped off names, doubled letters dropped (POJA for POOJA), and two neighbours read as one row. The first two are fixed and those lists were read again, except one file that could not be fetched again. The three lists where that happened often are left out.
-- Random names checked against the page the app gives: 32,729 of 32,741 were on it, from 4,741 PDFs. This does not count names the reader may have missed.
+- Random names checked against the page the app gives: 32,977 of 32,989 were on it, from 4,772 PDFs. This does not count names the reader may have missed.
 - On the first 33 lists, 1,307 random names searched with the words in reverse order: all 1,307 found.
-- One search across every list takes about 0.06 seconds (0.24 at worst in 60 tries), before Prism checks the names that only look alike. The app starts in about 7 seconds and needs about 570 MB of memory.
+- One search across every list takes about 0.06 seconds (0.63 at worst in 60 tries), before Prism checks the names that only look alike. The app starts in about 7 seconds and needs about 550 MB of memory.
 - TCS published the same dividend in 2011 and again in 2012. Of 21,347 accounts on the first list, 19,300 were still there a year later. The app uses this to say when a name stayed on the list and when it dropped off.
 
 The names are not in this repository. Read a list yourself with:
