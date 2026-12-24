@@ -86,7 +86,10 @@ const next=(t,to,off)=>`<button class="go" data-go="${to}" ${off?'disabled':''}>
 const filled=S=>['name','company'].every(k=>S[k].trim());
 const first=s=>words(s)[0]||'';
 
-const IEPF='https://www.iepf.gov.in/content/iepf/global/master/Home/Services/SearchUnpaidOrUnclaimedAmount.html';
+const IEPF='https://www.mca.gov.in/content/mca/global/en/mca/iepf-related-services/search-unclaimed-unpaid-amount-shares.html';
+const OLD=y=>y&&y<=new Date().getFullYear()-7; // unpaid dividends move to the government fund after seven years
+const about=h=>h.left?`It was on the ${h.left[0]} list but not the ${h.left[1]} one, so it may have been claimed. Ask the company.`:(h.both?`It was on both the ${h.both[0]} and ${h.both[1]} lists. `:'')+(OLD(h.year)?'This is an old list. If the money was never claimed, it has probably moved to the government fund. Ask the company to check.':'');
+const isPdf=u=>/\.pdf$/i.test(u);
 const MATCH={same:'Same name',spelling:'Similar spelling',short:'Shorter or longer form'};
 const nice=n=>n===n.toUpperCase()?n.toLowerCase().replace(/(^|[\s.'-])(\p{L})/gu,(m,a,b)=>a+b.toUpperCase()):n; // lists are printed in capitals
 const micText=(S,a,b)=>({rec:['Listening','Tap again when you’ve finished.'],busy:['Writing it down','One moment.']}[S.mic]||[a,b]);
@@ -106,9 +109,9 @@ search:S=>{const T=micText(S,S.q?'Say it again':'Say the name','In any language.
   return page('search',`<h1>Whose shares might they be?</h1>${r?'':'<p class="hint">Type the full name of the person who bought them.</p>'}
   <label class="fld plain"><span>Name</span><input data-q value="${esc(S.q)}" autocomplete="off" spellcheck="false" maxlength="80" enterkeyhint="search"></label>
   ${r?'':micButton(S,T)}${S.oops?`<p class="oops" role="alert">${S.oops}</p>`:''}
-  ${!r?'':r.results.length?`<div role="status"><h2 class="count">${r.results.length===1?'One possible match':r.results.length+' possible matches'}</h2><p class="note">Other people can share a name. Open the list to check the folio number or address before you go on.</p></div>
-   ${r.results.map((h,i)=>`<div class="hit"><small>${MATCH[h.match]}</small><h2>${esc(nice(h.name))}</h2><p>${esc(h.company)}. ${esc(h.title)}, page ${h.page}.</p><div class="act"><a href="${esc(h.url)}#page=${h.page}" target="_blank" rel="noopener noreferrer">Open the list</a><button data-hit="${i}">This could be ours</button></div></div>`).join('')}${r.more?'<p class="note">There are more. Add a middle name or initial to narrow it down.</p>':''}`
-   :`<div class="hit" role="status"><h2>No match in our lists yet</h2><p>That doesn’t mean there’s nothing. So far we’ve only read lists from ${esc(r.companies.join(' and ')||'no companies')}.</p><div class="act"><a href="${IEPF}" target="_blank" rel="noopener noreferrer">Search the government’s site</a></div></div>`}`,
+  ${!r?'':r.results.length?`<div role="status"><h2 class="count">${r.results.length===1?'One possible match':r.results.length+' possible matches'}</h2><p class="note">Other people can share a name. We looked through ${r.names.toLocaleString('en-IN')} names from ${r.companies.length} ${r.companies.length===1?'company':'companies'}. Open the list to check the folio number or address before you go on.</p></div>
+   ${r.results.map((h,i)=>`<div class="hit"><small>${MATCH[h.match]}</small><h2>${esc(nice(h.name))}</h2><p>${esc(h.company)}. ${esc(h.title)}, ${h.unit||'page'} ${h.page}.</p>${about(h)?`<p class="note">${about(h)}</p>`:''}<div class="act"><a href="${esc(h.url)}${isPdf(h.url)?`#page=${h.page}`:''}" target="_blank" rel="noopener noreferrer">${isPdf(h.url)?'Open':'Download'} the list</a><button data-hit="${i}">This could be ours</button></div></div>`).join('')}${r.more?'<p class="note">There are more. Add a middle name or initial to narrow it down.</p>':''}`
+   :`<div class="hit" role="status"><h2>No match in our lists yet</h2><p>That doesn’t mean there’s nothing. So far we’ve read lists from ${r.companies.length} ${r.companies.length===1?'company':'companies'}, and there are over a thousand more.</p><details><summary>Companies we’ve read</summary><p>${esc([...r.companies].sort().join(', '))}.</p></details><div class="act"><a href="${IEPF}" target="_blank" rel="noopener noreferrer">Search the government’s site (needs a login)</a></div></div>`}`,
   r?`<button class="go" data-again>Search another name</button><button class="quiet" data-go="say" data-carry>I know the company already</button>`:`<button class="go" data-search ${S.q.trim()&&!S.mic&&!S.searching?'':'disabled'}>${S.searching?'Looking':'Search the lists'}</button>`)},
 
 say:S=>{const F=(k,l,x='')=>`<label class="fld"><span>${l}</span><input data-f="${k}" value="${esc(S[k])}" class="${S.inked?.includes(k)?'new':''}" autocomplete="off" maxlength="80" ${x}></label>`;
@@ -162,7 +165,7 @@ function letter(S){
   const j=judge(S),dead=S.whose==='died',rel=S.whose==='rel';
   return [`To: The Nodal Officer (IEPF)\n${S.company}`,`Subject: Unclaimed shares in the name of ${S.name}`,
   `${dead?`I am a family member of the late ${S.name}, who held`:rel?`I am writing for ${S.name}, who holds`:'I hold'} ${S.shares.trim()?`${S.shares} shares`:'shares'} of ${S.company}${S.year.trim()?`, bought in or around ${S.year}`:''}. The folio number is [folio number, if you know it].`,
-  ...(S.from&&S.from.company===S.company&&sameName(S.from.name,S.name)?[`This name is on page ${S.from.page} of your published list, “${S.from.title}”.`]:[]),
+  ...(S.from&&S.from.company===S.company&&sameName(S.from.name,S.name)?[`This name is on ${S.from.unit||'page'} ${S.from.page} of your published list, “${S.from.title}”.`]:[]),
   `I believe these shares may have been moved to the Investor Education and Protection Fund. Please tell me in writing:`,
   `1. whether they were moved, and when\n2. how many shares there are today, with any bonus shares\n3. which dividends are unpaid\n4. which papers you need to confirm ${rel?'the':'my'} entitlement`,
   ...(!dead&&PROVE.includes(j)?[`The shares are in the name of ${S.name}. ${low(S.pan)===low(S.demat)?`My PAN card and demat account say ${S.pan}.`:`My PAN card says ${S.pan} and my demat account says ${S.demat}.`} ${rel?'Both names belong to the same person.':'Both names are mine.'} Please tell me what proof you accept.`]:[]),
@@ -281,7 +284,7 @@ document.addEventListener('click',e=>{
   if('compare'in d)return compare();
   if('search'in d)return find();
   if('again'in d){Object.assign(S,{hits:null,q:'',heard:'',oops:''});draw();return refocus('[data-q]')}
-  if(d.hit){const h=S.hits.results[d.hit],keep={at:'search',q:S.q,hits:S.hits};S=Object.assign(fresh(),keep,{name:nice(h.name),company:h.company,from:{name:h.name,company:h.company,title:h.title,page:h.page}});return go('say')}
+  if(d.hit){const h=S.hits.results[d.hit],keep={at:'search',q:S.q,hits:S.hits};S=Object.assign(fresh(),keep,{name:nice(h.name),company:h.company,from:{name:h.name,company:h.company,title:h.title,page:h.page,unit:h.unit}});return go('say')}
   if('rekind'in d){quiet();Object.assign(S,{kind:'',check:'on',asked:true});return draw(1)}
   if(d.kind){S.kind=d.kind;S.closed.name=false;draw(1);return translate()}
   if(d.yn){const[k,v]=d.yn.split(':');if(S[k]!==v&&k==='whose')unjudge();S[k]=v;if(k==='whose'&&v==='died')S.sign='';draw(1);return refocus(`[data-yn="${d.yn}"]`)}

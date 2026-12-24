@@ -26,6 +26,8 @@ const post = (path, body, type = 'application/json') => fetch(url + '/api/' + pa
 const dir = mkdtempSync(join(tmpdir(), 'lists-'));
 writeFileSync(join(dir, 'a.json'), JSON.stringify({ id: 'a', company: 'Made-up Industries', title: 'Sample list', source: 'https://example.com/a.pdf', names: [
   { n: 'SHARMA SUNITA', p: 3 }, { n: 'SHARMA SUNITA', p: 4 }, { n: 'LAXMI IYER', p: 5 }, { n: 'RAMESH GUPTA', p: 6 }] }));
+writeFileSync(join(dir, 'b.json'), JSON.stringify({ id: 'b', company: 'Example Mills', title: 'Old list, as of 2012', source: 'https://example.com/b.xls', year: 2012, unit: 'row', trail: 'stayed', years: [2011, 2012], names: [{ n: 'MEERA PILLAI', p: 7, t: 1 }] }));
+writeFileSync(join(dir, 'c.json'), JSON.stringify({ id: 'c', company: 'Example Mills', title: 'Old list, as of 2011', source: 'https://example.com/c.pdf', year: 2011, trail: 'left', years: [2011, 2012], names: [{ n: 'PILLAI MEERA', p: 2 }] }));
 before(async () => {
   process.env.LISTS_DIR = dir;
   process.env.SARVAM_BASE_URL = await listen(fake);
@@ -87,11 +89,20 @@ test('lists: names come from the right column, and a squashed heading on a later
 test('search: word order and spelling do not matter, repeats are joined, other people are left out', async () => {
   const go = async name => (await (await post('search', { name })).json());
   const a = await go('Sunita Sharma');
-  assert.deepEqual(a.results, [{ name: 'SHARMA SUNITA', page: 3, match: 'same', company: 'Made-up Industries', title: 'Sample list', url: 'https://example.com/a.pdf' }]);
+  assert.deepEqual(a.results, [{ name: 'SHARMA SUNITA', page: 3, match: 'same', company: 'Made-up Industries', title: 'Sample list', url: 'https://example.com/a.pdf', year: 0 }]);
   prism = { kind: 'spelling', p: 0.95 }; assert.equal((await go('Lakshmi Iyer')).results[0].match, 'spelling');
   prism = { kind: 'person', p: 0.95 }; assert.deepEqual((await go('Lakshmee Iyer')).results, []);
   prism = { kind: 'surname', p: 0.96 }; assert.deepEqual((await go('Suresh Gupta')).results, []);
   assert.equal((await (await post('search', { name: 'Sunita' })).json()).error, 'one_word');
+});
+test('search: exact names are free and newest first, and two years of one list say who stayed', async () => {
+  const n = asked.length, r = await (await post('search', { name: 'Meera Pillai' })).json();
+  assert.equal(asked.length, n);
+  assert.deepEqual(r.results.map(x => [x.year, x.unit, x.both, x.left, x.match]), [[2012, 'row', [2011, 2012], undefined, 'same'], [2011, undefined, undefined, [2011, 2012], 'same']]);
+  assert.deepEqual(r.companies.sort(), ['Example Mills', 'Made-up Industries']);
+  const { search } = await import('../lib/lists.js');
+  const lists = Array.from({ length: 30 }, (_, i) => ({ year: 2000 + i, names: [{ n: 'MEERA PILLAI', p: 1, w: ['meera', 'pillai'] }] }));
+  const many = await search(lists, 'Meera Pillai'); assert.equal(many.results.length, 20); assert.equal(many.more, true); assert.equal(many.results[0].list, 29); assert.equal(asked.length, n);
 });
 test('server: bad requests, private files and the key stay out of reach', async () => {
   assert.equal((await post('names', { names: ['one'] })).status, 400);

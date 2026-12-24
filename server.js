@@ -81,8 +81,8 @@ const API = {
     if (plain(name).split(' ').length < 2) throw new Refused(400, 'one_word');
     const { results, more } = await search(LISTS, name);
     // The list's own page is linked, so people check addresses and folio numbers there and never here.
-    const from = l => ({ company: l.company, title: l.title, url: l.source });
-    return { results: results.map(({ list, ...r }) => ({ ...r, ...from(LISTS[list]) })), more, companies: [...new Set(LISTS.map(l => l.company))], names: LISTS.reduce((n, l) => n + l.names.length, 0) };
+    const from = l => ({ company: l.company, title: l.title, url: l.source, year: l.year, ...(l.unit && { unit: l.unit }), ...(l.trail === 'left' && { left: l.years }) });
+    return { results: results.map(({ list, both, ...r }) => ({ ...r, ...from(LISTS[list]), ...(both && { both: LISTS[list].years }) })), more, companies: [...new Set(LISTS.map(l => l.company))], names: LISTS.reduce((n, l) => n + l.names.length, 0) };
   },
   async advice(req) {
     const { kind, lang } = await json(req);
