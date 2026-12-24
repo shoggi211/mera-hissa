@@ -2,6 +2,9 @@
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
+import { mkdtempSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 
 const asked = []; let prism = { p: 0.96, kind: 'surname' }, broken = 0;
 const fake = createServer(async (req, res) => {
@@ -20,7 +23,11 @@ let app, url;
 const listen = s => new Promise(r => s.listen(0, '127.0.0.1', () => r(`http://127.0.0.1:${s.address().port}`)));
 const post = (path, body, type = 'application/json') => fetch(url + '/api/' + path, { method: 'POST', headers: { 'Content-Type': type }, body: type === 'application/json' ? JSON.stringify(body) : body });
 
+const dir = mkdtempSync(join(tmpdir(), 'lists-'));
+writeFileSync(join(dir, 'a.json'), JSON.stringify({ id: 'a', company: 'Made-up Industries', title: 'Sample list', source: 'https://example.com/a.pdf', names: [
+  { n: 'SHARMA SUNITA', p: 3 }, { n: 'SHARMA SUNITA', p: 4 }, { n: 'LAXMI IYER', p: 5 }, { n: 'RAMESH GUPTA', p: 6 }] }));
 before(async () => {
+  process.env.LISTS_DIR = dir;
   process.env.SARVAM_BASE_URL = await listen(fake);
   process.env.SARVAM_API_KEY = 'test-key';
   process.env.CALLS_PER_VISITOR = '40';
@@ -68,6 +75,23 @@ test('Sarvam busy: tries again, then fails without repeating the name', async ()
   broken = 1; assert.equal((await post('names', { names: ['A Rao', 'B Rao'] })).status, 200);
   broken = 3; const r = await post('names', { names: ['A Rao', 'B Rao'] }); console.error = log;
   assert.equal(r.status, 502); assert.deepEqual(await r.json(), { error: 'unavailable' }); assert.doesNotMatch(said, /Sunita|Rao/);
+});
+test('lists: names come from the right column, and a squashed heading on a later page is ignored', async () => {
+  const { namesFrom } = await import('../lib/lists.js');
+  const row = c => `<tr>${c.map(x => `<td>${x}</td>`).join('')}</tr>`, page = (n, ...r) => ({ page_num: n, blocks: [{ text: `<table>${r.join('')}</table>` }] });
+  assert.deepEqual(namesFrom([
+    page(1, row(['Sr', 'Investor First Name', 'Investor Last Name', 'Father Name', 'Address']), row(['1', 'ASHA', 'RAO', 'HARI RAO', '12 Hill Road'])),
+    page(2, '<tr><td colspan="5">Sr Investor First Name Investor Last Name</td></tr>', row(['2', 'UMA', 'NAIR', 'K NAIR', '9 Lake View']), row(['', '', 'Total', '', ''])),
+  ]), [{ n: 'ASHA RAO', p: 1 }, { n: 'UMA NAIR', p: 2 }]);
+});
+test('search: word order and spelling do not matter, repeats are joined, other people are left out', async () => {
+  const go = async name => (await (await post('search', { name })).json());
+  const a = await go('Sunita Sharma');
+  assert.deepEqual(a.results, [{ name: 'SHARMA SUNITA', page: 3, match: 'same', company: 'Made-up Industries', title: 'Sample list', url: 'https://example.com/a.pdf' }]);
+  prism = { kind: 'spelling', p: 0.95 }; assert.equal((await go('Lakshmi Iyer')).results[0].match, 'spelling');
+  prism = { kind: 'person', p: 0.95 }; assert.deepEqual((await go('Lakshmee Iyer')).results, []);
+  prism = { kind: 'surname', p: 0.96 }; assert.deepEqual((await go('Suresh Gupta')).results, []);
+  assert.equal((await (await post('search', { name: 'Sunita' })).json()).error, 'one_word');
 });
 test('server: bad requests, private files and the key stay out of reach', async () => {
   assert.equal((await post('names', { names: ['one'] })).status, 400);

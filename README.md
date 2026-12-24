@@ -4,7 +4,7 @@
 
 When dividends on a share go unclaimed for seven years in a row, the shares move to a government fund, the IEPF. In the four years to March 2026, 55% of the claims processed were rejected. In the last six months of that period it was 25%. ([EAC-PM Working Paper 49/2026](https://eacpm.gov.in/wp-content/uploads/2026/05/Case-study-on-IEPFA.pdf))
 
-Mera Hissa is a phone-first web app. You read out what an old share certificate says, in your own language. It checks the names across your papers, lists what is missing, and writes the first letter to the company. It never asks for PAN, Aadhaar or bank numbers.
+Mera Hissa is a phone-first web app. You say or type a family member's name, and it looks through the lists of unclaimed shares that companies publish. If you have an old certificate, you can read it out instead, in your own language. Then it checks the names across your papers, lists what is missing, and writes the first letter to the company. It never asks for PAN, Aadhaar or bank numbers.
 
 Made for the Sarvam Year-End Hackathon, Save More Money track. Work in progress.
 
@@ -13,8 +13,9 @@ Made for the Sarvam Year-End Hackathon, Save More Money track. Work in progress.
 | Product | Job | Code |
 |---|---|---|
 | Saaras v4 | Turns speech in any language into text, in English letters | `lib/sarvam.js`, `lib/certificate.js` |
+| Document AI | Reads the PDF lists that companies publish, scanned or digital | `lib/sarvam.js`, `lib/lists.js`, `tools/read-list.js` |
 | Sarvam 105B | Sorts that text into name, company, shares and year | `lib/certificate.js` |
-| Prism | Decides how two names differ: spelling, short form, new surname, or another person | `lib/names.js` |
+| Prism | Decides how two names differ: spelling, short form, new surname, or another person. Also drops search results that only look alike | `lib/names.js`, `lib/lists.js` |
 | Translate | Puts the advice into 10 Indian languages | `lib/voice.js` |
 | Bulbul v4 Flash | Reads the advice aloud, and names back letter by letter | `lib/voice.js` |
 
@@ -31,6 +32,22 @@ On 100 made-up pairs of Indian names (`test/pairs.json`), run on 24 December 202
 | Right when it was sure | 84 of 84 |
 
 We wrote the pairs ourselves, so treat this as a first check, not proof. Run it yourself with `npm run test:names`. It makes about 100 small Prism calls.
+
+## Does the name search work?
+
+Checked on 24 December 2026:
+
+- A made-up list, drawn as a crooked scan: Document AI read 56 of 56 names correctly.
+- Three real lists from Exide Industries and POWERGRID, 22 pages: 1,768 names, the same count as the lists' own numbering. We counted rows and did not check every spelling.
+- 135 names from those lists, searched with the words in reverse order: all 135 found.
+
+The names are not in this repository. Read a list yourself with:
+
+```
+node --env-file=.env tools/read-list.js <id> <https address of the PDF> "<Company>" "<what the list is>"
+```
+
+Only names and page numbers are kept, in `data/`, which git ignores. Addresses, amounts and folio numbers are dropped. Results link to the company's own PDF.
 
 ## Run it
 
@@ -49,10 +66,12 @@ There is nothing to install. `npm test` runs the free checks. `npm run test:voic
 
 - The API key stays on the server.
 - We don't save names, recordings or what was said, and errors are logged without them.
-- What you say and the names you compare do go to Sarvam, which may keep them for a time.
+- What you say and the names you search or compare do go to Sarvam, which may keep them for a time.
 
 ## Limits today
 
+- Search covers only the lists we have read. No match does not mean there is nothing.
+- People share names. A match is a lead to check, not proof.
 - The value estimate only covers ITC certificates from 2006 on, using NSE figures typed in on 24 December 2026.
 - The translated advice has not been checked by a fluent reader yet.
 - This is information, not legal or investment advice. The company and the IEPF Authority decide every claim.

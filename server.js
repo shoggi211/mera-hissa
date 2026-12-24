@@ -11,10 +11,13 @@ if (!process.env.SARVAM_API_KEY && existsSync(join(HERE, '.env'))) process.loadE
 
 const { SarvamError } = await import('./lib/sarvam.js');
 const { compare } = await import('./lib/names.js');
+const { plain } = await import('./public/names.js');
 const { hearCertificate } = await import('./lib/certificate.js');
+const { loadLists, search } = await import('./lib/lists.js');
 const { known, adviceText, adviceAudio, nameAudio } = await import('./lib/voice.js');
 
 const PUBLIC = join(HERE, 'public');
+const LISTS = loadLists(process.env.LISTS_DIR || join(HERE, 'data'));
 const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.json': 'application/json' };
 const HEADERS = {
   'X-Content-Type-Options': 'nosniff',
@@ -72,6 +75,14 @@ const API = {
       const { kind, sure, p } = await compare(n[i], n[j]);
       return { between: [i, j], kind, sure, p };
     })) };
+  },
+  async search(req) {
+    const name = aName((await json(req)).name);
+    if (plain(name).split(' ').length < 2) throw new Refused(400, 'one_word');
+    const { results, more } = await search(LISTS, name);
+    // The list's own page is linked, so people check addresses and folio numbers there and never here.
+    const from = l => ({ company: l.company, title: l.title, url: l.source });
+    return { results: results.map(({ list, ...r }) => ({ ...r, ...from(LISTS[list]) })), more, companies: [...new Set(LISTS.map(l => l.company))], names: LISTS.reduce((n, l) => n + l.names.length, 0) };
   },
   async advice(req) {
     const { kind, lang } = await json(req);

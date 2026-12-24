@@ -11,3 +11,5 @@ design/prototype.html
 test/results/
 __pycache__/
 *.log
+# names read from public lists: kept out of the public code
+data/
