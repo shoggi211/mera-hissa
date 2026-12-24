@@ -176,6 +176,17 @@ def form(words):
     return (min(heads), max(heads), w[0]) if heads else None
 
 
+def beside(ws, lo, hi):
+    """The run of words that make up a name: those inside lo..hi, plus any word only a normal space away."""
+    inside = [i for i, w in enumerate(ws) if lo <= w[0] < hi and re.search('[A-Za-z]', w[4])]
+    if not inside: return None
+    a, b = inside[0], inside[-1]; word = lambda w: re.fullmatch(r"[A-Za-z.'&()]*[A-Za-z][A-Za-z.'&()]*", w[4])
+    close = lambda p, q: q[0] - p[2] < 0.42 * (q[3] - q[1]) and word(p) and word(q)
+    while a and close(ws[a - 1], ws[a]): a -= 1
+    while b + 1 < len(ws) and close(ws[b], ws[b + 1]): b += 1
+    return ws[a][0], ws[b][0], a < inside[0], b > inside[-1]
+
+
 def layout(pages, owner=None):
     """For lists without drawn lines: finds a value that every record has, then the columns on those rows."""
     W, n_rows = [], 0
@@ -239,7 +250,16 @@ def layout(pages, owner=None):
     if pick and max(score(cols[x])[0] for x in pick) >= 0.55: limit[pick[-1]] = min(limit[pick[-1]], owner[2] + 2)
     else: pick = choose(heads, cols)
     if not pick: return None
-    name = [x - 1.5 for x in pick] + [limit[pick[-1]] - 1.5]
+    name, clipped = [x - 1.5 for x in pick] + [limit[pick[-1]] - 1.5], 0
+    if not owner: # a word gap that many rows share can pass for a column edge and chop the names, so check beside them
+        for _ in range(3):
+            runs = [r for r in (beside(ws, name[0], name[-1]) for _, _, ws in main) if r]; clipped = sum(r[2] or r[3] for r in runs) / max(1, len(runs))
+            if clipped <= 0.03: break
+            wide = [r for r in runs if r[2] or r[3]]; new = [min(name[0], min(r[0] for r in wide) - 1), max(name[-1], max(r[1] for r in wide) + 1)]
+            if sum(r[2] for r in runs) <= 0.03 * len(runs):
+                read = lambda lo, hi: score([' '.join(w[4] for w in ws if lo <= w[0] < hi) for _, _, ws in main])[0]
+                if read(*new) < read(name[0], name[-1]) - 0.08: clipped = 0; break # the neighbour is an address set close to the name, not part of it
+            name[0], name[-1] = new
     a = [anchor[3], anchor[4], anchor[2]]; above = below = on = 0; pitch = []
     for number, words in pages:
         ay = sorted(w[1] for w in words if a[0] <= w[0] < a[1] and re.fullmatch(a[2], w[4]))
@@ -254,7 +274,7 @@ def layout(pages, owner=None):
     address = sum(bool(re.search(r'\d', t)) or any(w in ADDRESS for w in re.findall('[A-Z]+', t.upper())) for t in under) > 0.12 * max(1, len(under))
     mode = 'line' if address or extra <= 0.03 * max(on, 1) else 'centred' if min(above, below) > 0.2 * extra else 'top' if below > above else 'bottom'
     tol = min(3, 0.45 * sorted(pitch)[len(pitch) // 20]) if pitch else 3 # rows can be under 5 points apart
-    return {'mode': mode, 'anchor': a, 'name': name, 'breaks': mode == 'top', 'tol': tol}
+    return {'mode': mode, 'anchor': a, 'name': name, 'breaks': mode == 'top', 'tol': tol, 'clipped': clipped > 0.03}
 
 
 def read_pdf(data, limit=150):
@@ -279,7 +299,7 @@ def read_pdf(data, limit=150):
         o = pymupdf.open(); 
         for i, _ in pages: o.insert_pdf(d, from_page=i - 1, to_page=i - 1, links=False, annots=False)
         n = [i for i, _ in pages]
-        out += [(n[j - 1], s) for j, s in big.pdf_rows(o.tobytes(), c)]; how.add(c['mode'])
+        out += [(n[j - 1], s) for j, s in big.pdf_rows(o.tobytes(), c)]; how.add(c['mode'] + (' clipped' if c['clipped'] else ''))
     return sorted(out, key=lambda x: x[0]), '+'.join(sorted(how)), len(d), scans
 
 
@@ -358,6 +378,7 @@ def one(job):
         verdict, q, full, words, addr, uniq = check(rows)
     except Exception as e: return dict(file=r['file'], site=r['site'], verdict='error', how=type(e).__name__ + ' ' + str(e)[:80], names=0, rows=0, pages=0, scans=0, sec=round(time.time() - t))
     if verdict == 'good' and odd(uniq) and not re.search('milk|dairy|producer', r['site'] + r['company'], re.I): verdict = 'doubtful'
+    if verdict == 'good' and 'clipped' in how: verdict = 'doubtful'
     if not rows and scans and scans >= 0.6 * pages: verdict = 'scan'
     m = dict(file=r['file'], site=r['site'], verdict=verdict, how=how, rows=len(rows), names=len(uniq), like=q, full=full, words=words, addr=addr, pages=pages, scans=scans, unit=unit, sec=round(time.time() - t))
     with open(f"{out}/{r['file']}.json", 'w', encoding='utf-8') as f: json.dump({**m, 'list': [[n, p] for n, p in uniq.values()]}, f, ensure_ascii=False)
@@ -365,10 +386,22 @@ def one(job):
 
 
 if __name__ == '__main__':
-    from concurrent.futures import ProcessPoolExecutor
+    from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
+    from concurrent.futures.process import BrokenProcessPool
     folder, index, out = sys.argv[1:4]; part, of = (int(sys.argv[4]), int(sys.argv[5])) if len(sys.argv) > 5 else (0, 1)
     os.makedirs(out, exist_ok=True)
     with open(index, encoding='utf-8') as f: R = {r['file']: r for r in map(json.loads, f) if r.get('got') and r['magic'] != 'html'}
     R = sorted(R.values(), key=lambda r: r['got'])[part::of]
-    with ProcessPoolExecutor(9, initializer=known, initargs=('data',)) as p, open(f'{out}/_report{part}.jsonl', 'w', encoding='utf-8') as rep:
-        for m in p.map(one, [(r, folder, out) for r in R]): rep.write(json.dumps(m) + '\n'); rep.flush()
+    left = [(r, folder, out) for r in R]
+    with open(f'{out}/_report{part}.jsonl', 'w', encoding='utf-8') as rep:
+        def write(m): rep.write(json.dumps(m) + '\n'); rep.flush()
+        try:
+            with ProcessPoolExecutor(9, initializer=known, initargs=('data',)) as p:
+                for m in p.map(one, left[:]): write(m); left.pop(0)
+        except BrokenProcessPool: # one file crashed its worker: give each of the rest a process of its own
+            def alone(job):
+                try:
+                    with ProcessPoolExecutor(1, initializer=known, initargs=('data',)) as p: return p.submit(one, job).result()
+                except BrokenProcessPool: return dict(file=job[0]['file'], site=job[0]['site'], verdict='error', how='crashed the reader', names=0, rows=0, pages=0, scans=0, sec=0)
+            with ThreadPoolExecutor(4) as t:
+                for m in t.map(alone, left): write(m)

@@ -2,6 +2,8 @@
 #   data/pack/lists.json     one entry per list: company, title, link, year
 #   data/pack/names.txt.gz   one line per name: NAME <tab> list:page list:page ...
 #   python -X utf8 tools/pack-lists.py <auto output folder> <index.jsonl> <folder of files>
+# Lists packed before keep their details (data/archive-work/lists-read.json), so only the original files of new lists are needed.
+# A company repeats most names every year. Each name keeps its newest place per company and kind of list, so the app stays small.
 import collections, glob, gzip, io, json, os, re, sys, zipfile
 
 SHARES = re.compile(r'folio|dividend|iepf|investor education|unclaimed|un-?paid|share ?holder|dp ?id|client id|warrant', re.I)
@@ -14,6 +16,11 @@ WORDS = set('SUN ION JAY RAJ NEW OIL TEA GAS RAM OM LUX CAN AIR ALL SKY MAN SEA 
 CAPS = set('ICICI IDFC IFCI RACL IDBI ITDC CEAT GOCL KDDL NACL NESCO HOEC TAAL'.split())
 # websites shared by several companies, where the link or the heading settles whose list it is
 WHOSE = {'hbportfolio.com': 'HB Portfolio', 'mukand.com': 'Mukand', 'religare.com': 'Religare Enterprises', 'indiabulls.com': 'Indiabulls'}
+
+# on shared websites, a registration number or short name in the link says it as clearly
+IN_LINK = [('L27104MH1973PLC016350|-KSL\\.pdf', 'KALYANI STEELS LTD'), ('IEPF-2_ITDC_', 'INDIA TOURISM DEVELOPMENT CORPORATION LIMITED'), ('HARIYANA(%20| )SHIP', 'HARIYANA SHIP-BREAKERS LIMITED'), ('/PPPL-List', 'PUDUMJEE PAPER PRODUCTS LIMITED')]
+
+KEPT = 'data/archive-work/lists-read.json'
 
 
 def nice(n):
@@ -77,6 +84,10 @@ def main(auto, index, folder):
         for _, n, ds in json.load(f):
             for d in ds: by[d].append(n)
     with open(index, encoding='utf-8') as f: src = {r['file']: r for r in map(json.loads, f)}
+    known = {}
+    for f in ('data/pack/lists.json', KEPT):
+        if os.path.exists(f):
+            with open(f, encoding='utf-8') as h: known.update({l['id']: l for l in json.load(h)})
     lists, names, why = [], collections.defaultdict(list), collections.Counter()
     for f in sorted(glob.glob('data/*.json')): # the lists read and checked one by one earlier
         with open(f, encoding='utf-8') as h: l = json.load(h)
@@ -86,15 +97,31 @@ def main(auto, index, folder):
     for f in sorted(glob.glob(auto + '/*.json')):
         with open(f, encoding='utf-8') as h: m = json.load(h)
         if m['verdict'] != 'good': continue
+        if m['file'] in known:
+            i = len(lists); lists.append(known[m['file']]); same.setdefault(re.sub(r'\W|limited$', '', known[m['file']]['company'].lower()), known[m['file']]['company'])
+            for n, p in m['list']: names[n].append((i, p, None))
+            continue
+        if m['file'] not in src: why['left out before'] += 1; continue
         r = src[m['file']]
         with open(f"{folder}/{m['file']}.bin", 'rb') as h: text = first_text(h.read())
         label = re.sub(r'%20|[_\-+.]+', ' ', r['url'].split('/')[-1]) + ' ' + r['text']
-        company = WHOSE.get(r['site']) or owner(by.get(r['site']) or [r['company']], text[:1500] + ' ' + label)
+        company = WHOSE.get(r['site']) or next((n for p, n in IN_LINK if re.search(p, r['url'])), None) or owner(by.get(r['site']) or [r['company']], text[:1500] + ' ' + label)
         reason = 'company unclear' if not company else 'not a shareholder list' if not SHARES.search(text + label) or len(OTHER.findall(label + text[:500])) > 1 else ''
         if reason: why[reason] += 1; left.append((reason, r['site'], m['names'])); continue
         y, said = year_of(r, label, text); moved = re.search(r'iepf|transfer|investor education', label + ' ' + text[:1500], re.I) and not re.search(r'dividend', label, re.I)
         i = len(lists); lists.append({'id': m['file'], 'company': same.setdefault(re.sub(r'\W|limited$', '', nice(company).lower()), nice(company)), 'title': ('Shares moved or due to move to the government fund' if moved else 'Unpaid dividend list') + (f', {said}' if said else ''), 'source': r['url'], 'year': y, **({'unit': 'row'} if m['unit'] == 'row' else {})})
         for n, p in m['list']: names[n].append((i, p, None))
+    with open(KEPT, 'w', encoding='utf-8') as f: json.dump(lists, f, ensure_ascii=False, separators=(',', ':'))
+    total, kind = sum(map(len, names.values())), [(l['company'], l['title'].startswith('Shares')) for l in lists]
+    for n, places in names.items():
+        best = {}
+        for x in places:
+            k = (kind[x[0]], x[0] if x[2] is not None else -1) # lists compared year by year keep all their places
+            if k not in best or lists[x[0]]['year'] > lists[best[k][0]]['year']: best[k] = x
+        names[n] = sorted(best.values(), key=lambda x: x[0])
+    used = sorted({x[0] for v in names.values() for x in v}); at = {i: j for j, i in enumerate(used)}
+    print(len(lists), 'lists read,', total, 'entries in them')
+    lists = [lists[i] for i in used]; names = {n: [(at[i], p, t) for i, p, t in v] for n, v in names.items()}
     os.makedirs('data/pack', exist_ok=True)
     with open('data/pack/lists.json', 'w', encoding='utf-8') as f: json.dump(lists, f, ensure_ascii=False, separators=(',', ':'))
     text = '\n'.join(n + '\t' + ' '.join(f"{i}:{p or 0}" + (f':{t}' if t is not None else '') for i, p, t in names[n]) for n in sorted(names))
