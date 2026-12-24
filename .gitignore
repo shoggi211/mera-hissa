@@ -1,0 +1,13 @@
+# secrets
+.env
+.env.*
+!.env.example
+# private notes
+BRIEF.md
+notes/
+# generated
+node_modules/
+design/prototype.html
+test/results/
+__pycache__/
+*.log

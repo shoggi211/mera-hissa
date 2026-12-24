@@ -1,0 +1,14 @@
+{
+  "name": "mera-hissa",
+  "version": "0.1.0",
+  "description": "Finds the gaps in an unclaimed-share (IEPF) claim before it is filed.",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=20.12" },
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test test/unit.test.js",
+    "test:names": "node test/names-live.js",
+    "test:voice": "node test/voice-live.js"
+  }
+}

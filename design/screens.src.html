@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mera Hissa: phone screens</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hind:wght@400;500;600&family=Hind+Mysuru:wght@400;500;600&family=Rozha+One&display=swap" rel="stylesheet">
+<style>
+/* Look: hand-tinted Indian prints and banknotes. Every step has its own note colour; pictures are engraved (see art/). */
+:root{
+  --paper:#f3f4ea; --pista:#cfe0c0; --rose:#f2cbc6; --sheet:#fff9e8;
+  --plum:#3a0f2e; --plum-soft:#542a49; --plum-line:#bfa7b4; --stage:#260920;
+  --red:#c4231a; --green:#1d5b41;
+  --show:"Rozha One","Noto Serif Devanagari",Georgia,serif;
+  --text:"Hind","Hind Mysuru","Noto Sans Devanagari","Noto Sans Kannada",system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--stage);color:var(--plum);font:400 17px/1.45 var(--text);min-height:100dvh}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0;padding:0;text-align:left;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+svg{display:block}
+h1,h2,.show{font-family:var(--show);font-weight:400;line-height:1.06;text-wrap:balance}
+
+/* stage around the phone */
+.stagebar{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:24px 40px;color:var(--rose)}
+.stagebar b{font:400 26px/1 var(--show)}
+.modes{display:flex;border:1px solid #7d5670}
+.modes button{padding:9px 18px;color:var(--rose)}
+.modes button[aria-pressed=true]{background:var(--rose);color:var(--plum);font-weight:600}
+.walk{display:grid;place-items:center;padding:4px 24px 48px}
+.phone{container-type:size;position:relative;width:390px;height:844px;overflow:hidden;background:var(--paper);isolation:isolate}
+.board{display:grid;grid-template-columns:repeat(auto-fill,390px);gap:56px 44px;justify-content:center;padding:16px 40px 80px}
+.board figcaption{color:#fff3df;padding-bottom:12px;font-size:16px;line-height:1.35}.board figcaption b{display:block;font:400 23px/1.2 var(--show);color:#ffd866}
+
+/* security paper */
+.scr{position:absolute;inset:0;display:flex;flex-direction:column;
+  background:radial-gradient(120% 70% at 78% 18%,var(--hi),var(--bg) 70%)}
+.start{--bg:#f8b62d;--hi:#ffd866}.say{--bg:#ff9fb5;--hi:#ffc4cf}.spell{--bg:#7ccdbd;--hi:#b0e4d6}.worth{--bg:#a5d27a;--hi:#d2eba9}
+.ask{--bg:#8fc6ee;--hi:#c2e2f9}.names{--bg:#c3aeea;--hi:#e0d3f8}.papers{--bg:#ff9f78;--hi:#ffc7a9}.gaps{--bg:#6fc9d6;--hi:#aee6ea}
+.letter{--bg:#f6c546;--hi:#ffe28d}.lists{--bg:#c9d65c;--hi:#e6ee9c}
+.tint{position:absolute;inset:0;z-index:-0;pointer-events:none;overflow:hidden;color:var(--plum);opacity:.09}
+.top{position:relative;display:flex;align-items:center;gap:14px;padding:16px 24px 0;min-height:60px}
+.top .back{flex:none;width:44px;height:44px;margin-left:-12px;display:grid;place-items:center}
+.prog{flex:1;height:22px;position:relative}
+.prog svg{position:absolute;inset:0;width:100%;height:100%}
+.main{position:relative;flex:1;overflow:hidden auto;padding:14px 24px 24px;scrollbar-width:none}
+.main::-webkit-scrollbar{display:none}
+.main h1{font-size:35px;margin-bottom:10px}
+.main .hint{color:var(--plum-soft);margin-bottom:22px;max-width:34ch}
+.foot{position:relative;padding:12px 24px calc(24px + env(safe-area-inset-bottom));display:grid;gap:10px}
+
+.go{position:relative;display:block;width:100%;min-height:58px;padding:16px 20px;background:var(--plum);color:var(--paper);
+  text-align:center;font-weight:600;font-size:18px;line-height:1.3}
+.go::after{content:"";position:absolute;inset:4px;border:1px solid #a27c92;pointer-events:none}
+.go:active{background:#551a44}
+.go[disabled]{background:#80607a;color:#fff;cursor:default}
+.quiet{display:block;width:100%;min-height:46px;text-align:center;font-weight:500;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px}
+
+/* pictures */
+.art{display:block;pointer-events:none;user-select:none}
+.main.pic{display:flex;flex-direction:column;padding-bottom:0;overflow-x:hidden}
+.main.pic>div{flex:none}
+.low{flex:1 1 0;min-height:0;max-height:270px;width:calc(100% + 30px);margin:14px -30px 0 0;object-fit:contain;object-position:right bottom}
+
+/* start */
+.start .big{position:absolute;left:50%;top:-6cqh;width:560px;height:560px;margin-left:-280px;color:#c4540a;opacity:.34}
+.rays{position:absolute;left:50%;top:calc(-6cqh + 280px);width:1200px;height:1200px;transform:translate(-50%,-50%)}
+.start .trunk{position:relative;flex:1 1 0;min-height:0;width:calc(100% - 6px);margin:2px 0 4px;object-fit:contain;object-position:50% 60%}
+.start .main{flex:none;padding-top:0;padding-bottom:8px;overflow:hidden}
+.mark{position:relative;padding:26px 24px 0;font:400 25px/1.12 var(--show)}
+.mark span{display:block}
+.start h1{font-size:46px;line-height:1;margin-bottom:12px}
+.fact{border-top:1px solid var(--plum);padding-top:14px;display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:center;font-size:16px;line-height:1.38}
+.fact strong{font:400 50px/.9 var(--show);color:var(--red)}
+.vow{font-size:15.5px;text-align:center;color:var(--plum-soft)}
+
+/* certificate */
+.cert{position:relative;padding:38px 36px 26px;background:var(--sheet);margin-bottom:12px}
+.cert>svg.frame{position:absolute;inset:0;width:100%;height:100%;color:var(--plum)}
+.cert .ttl{font:400 25px/1.1 var(--show);text-align:center;margin-bottom:16px}
+.fld{display:block;margin-bottom:11px}
+.fld span{display:block;font-size:14px;line-height:1.3;color:var(--plum-soft)}
+.fld input{display:block;width:100%;height:36px;border:0;border-bottom:1px solid var(--plum);border-radius:0;background:none;padding:2px 0 0;font:400 23px/1 var(--show)}
+.fld input::placeholder{color:transparent}
+.fld input:focus{outline:0;border-bottom:3px solid var(--red)}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.new{animation:ink .5s both}
+@keyframes ink{from{opacity:0;filter:blur(5px)}}
+.mic{display:flex;align-items:center;gap:12px;width:100%;margin-top:6px}
+.mic i{flex:none;position:relative;height:clamp(92px,62cqh - 314px,212px);aspect-ratio:.86;margin-left:-14px}
+.mic i svg.ros{position:absolute;left:46%;top:32%;width:104%;transform:translate(-50%,-50%);color:var(--red);opacity:0}
+.mic i .art{position:relative;height:100%}
+.mic.on i svg.ros{opacity:.85;animation:turn 9s linear infinite}
+@keyframes turn{from{transform:translate(-50%,-50%)}to{transform:translate(-50%,-50%) rotate(1turn)}}
+.mic b{display:block;font:400 25px/1.1 var(--show)}
+.mic small{display:block;font-size:16px;line-height:1.38;color:var(--plum-soft);margin-top:5px}
+
+/* letter boxes, like a government form */
+.word{display:flex;flex-wrap:wrap;margin:0 0 20px;padding-left:1px}
+.word input{width:44px;height:56px;margin:0 0 -1px -1px;border:1px solid var(--plum);border-radius:0;background:var(--sheet);text-align:center;font:400 30px/1 var(--show);text-transform:uppercase;padding:4px 0 0}
+.word input:focus{outline:0;background:var(--rose);position:relative;box-shadow:inset 0 0 0 2px var(--red)}
+
+/* worth */
+.sum{font:400 72px/.95 var(--show);letter-spacing:-.01em;margin:4px 0 8px}
+.etch{background:repeating-linear-gradient(0deg,var(--plum) 0 2px,#7d4a69 2px 2.9px);-webkit-background-clip:text;background-clip:text;color:transparent}
+.stacks{display:flex;align-items:flex-end;margin:6px -6px 14px;--k:clamp(.19px,.035cqh,.3px)}
+.stacks li{list-style:none;flex:1;min-width:0;position:relative}
+ul.stacks{padding:0}
+.stacks .art{width:calc(var(--w)*var(--k));max-width:none;position:relative}
+.stacks b{display:block;font:400 34px/1 var(--show);margin-top:6px}
+.stacks span{display:block;font-size:15px;line-height:1.25;padding-right:10px}
+.grow{margin:22px 0 20px;display:grid;gap:12px}
+.grow li{list-style:none;display:grid;grid-template-columns:58px 1fr;align-items:center;gap:12px}
+.grow ul,ul.grow{padding:0}
+.grow b{font:400 31px/1 var(--show);text-align:right}
+.strip{position:relative;height:40px;color:var(--plum);overflow:hidden;border:1px solid var(--plum);background:var(--sheet)}
+.strip svg{position:absolute;left:0;top:0;height:100%}
+.grow p{grid-column:2;font-size:15.5px;line-height:1.3;margin-top:-6px;color:var(--plum-soft)}
+.divs{border-top:1px solid var(--plum);padding-top:14px;margin-bottom:14px}
+.divs b{font:400 27px/1.1 var(--show);display:block}
+.note{font-size:15.5px;line-height:1.42;color:var(--plum-soft)}
+
+/* names */
+.nm{border-bottom:1px solid var(--plum-line);padding:0 0 11px;margin-bottom:12px;position:relative}
+.nm label{display:block;font-size:15px;color:var(--plum-soft);line-height:1.2}
+.nm input{width:100%;height:44px;border:0;background:none;padding:4px 0 0;font:400 34px/1 var(--show);color:transparent;caret-color:var(--red);border-radius:0;position:relative;z-index:1}
+.nm input:focus{outline:0}
+.nm:focus-within{border-bottom:3px solid var(--red);padding-bottom:9px}
+.nm .ink{position:absolute;left:0;right:0;top:18px;height:52px;padding-top:4px;font:400 34px/44px var(--show);white-space:pre;overflow:hidden}
+.nm em{font-style:normal;color:var(--red);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='6'%3E%3Cpath d='M0 4Q4 0 8 3T16 4' fill='none' stroke='%23c4231a' stroke-width='1.8'/%3E%3C/svg%3E") repeat-x 0 100%/16px 6px;padding-bottom:4px}
+.idcard{background:var(--sheet);margin:0 -8px;padding:18px 18px 14px;border:1.5px solid var(--plum);box-shadow:5px 5px 0 var(--plum)}
+.verdict{margin-top:16px}
+.verdict h2{font-size:25px;margin-bottom:7px}
+.verdict.bad h2{color:var(--red)} .verdict.good h2{color:var(--green)}
+.langs{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:10px;align-items:center}
+.langs button{min-height:44px;font-weight:500;border-bottom:3px solid transparent;padding:0 1px}
+.langs button[aria-pressed=true]{border-color:var(--plum)}
+.hear{display:inline-flex;align-items:center;gap:9px;min-height:44px;font-weight:600;margin-left:auto}
+
+/* questions and papers */
+.q{margin-bottom:28px}
+.q h2{font-size:25px;margin-bottom:12px}
+.yn{display:grid;grid-template-columns:1fr 1fr}
+.yn button{min-height:56px;text-align:center;border:1px solid var(--plum);background:var(--sheet);font-weight:500;font-size:18px}
+.yn button+button{border-left:0}
+.who{margin-bottom:30px}.who button{display:block;width:100%;min-height:58px;padding:0 18px;border:1px solid var(--plum);margin-top:-1px;background:var(--sheet);font-size:18px;font-weight:500}
+.who button[aria-pressed=true],.yn button[aria-pressed=true]{background:var(--plum);color:var(--paper);font-weight:600}
+.tick{display:grid;grid-template-columns:34px 1fr;gap:14px;align-items:center;width:100%;min-height:62px;padding:9px 0;border-bottom:1px solid var(--plum-line);line-height:1.3}
+.tick .bx{width:34px;height:34px;border:1.5px solid var(--plum);background:var(--sheet);position:relative}
+.tick .bx svg{position:absolute;left:-1px;top:-9px;width:44px;height:44px;color:var(--green);stroke-dasharray:1;stroke-dashoffset:1}
+.tick[aria-checked=true] .bx svg{stroke-dashoffset:0;transition:stroke-dashoffset .28s}
+.tick small{display:block;font-size:15px;color:var(--plum-soft)}
+
+/* gaps */
+.gapcert{height:262px;padding:0;display:grid;place-items:center;text-align:center}
+.gapcert .in{padding:0 48px}
+.gapcert .n{font:400 88px/.8 var(--show);display:block;margin-bottom:10px}
+.gapcert .t{font:400 24px/1.1 var(--show)}
+.pin{position:absolute;width:28px;height:28px;margin:-14px 0 0 -14px;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center;font:600 16px/1 var(--text);padding-top:2px}
+.heal{animation:draw 1.1s ease-out both}
+@keyframes draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+.gapcert .lotus{width:228px;margin:-6px auto 4px}
+.todo{background:var(--sheet);padding:2px 16px;border:1.5px solid var(--plum)}.todo .gap:last-child{border:0}
+.gap{display:grid;grid-template-columns:28px 1fr;gap:14px;padding:15px 0;border-bottom:1px solid var(--plum-line)}
+.gap .no{width:28px;height:28px;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center;font-weight:600;font-size:16px;padding-top:2px}
+.gap.ok .no{background:var(--green)}
+.gap h2{font-size:21px;margin-bottom:4px}
+.gap p{font-size:16px;line-height:1.4}
+.gap button{min-height:44px;font-weight:600;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px}
+.gap.ok p{color:var(--plum-soft)}
+
+/* letter */
+.head{position:relative;min-height:166px;padding-right:46%}.head .art{position:absolute;right:-30px;top:-30px;height:232px;max-width:none}
+.head.look .art{height:168px;right:-34px;top:-10px}
+.ltr{position:relative;background:var(--sheet);padding:24px 22px;font-size:16px;line-height:1.5;margin-bottom:6px;border-top:7px double var(--plum)}
+.ltr p{margin-bottom:12px}
+.ltr .fill{display:inline-block;border-bottom:1.5px solid var(--red);color:var(--red);padding:0 4px;line-height:1.25}
+.ltr p:last-child{margin:0}
+
+/* list search */
+.plain{margin-bottom:16px}
+.plain input{background:var(--sheet);border:1px solid var(--plum);height:54px;padding:4px 14px 0}
+.hit{background:var(--sheet);padding:16px 18px;border:1.5px solid var(--plum);box-shadow:5px 5px 0 var(--plum)}
+.hit h2{font-size:23px;margin-bottom:6px}
+.hit .ln{display:grid;gap:7px;margin:14px 0 2px}
+.hit .ln i{display:block;height:9px;background:var(--plum-line);opacity:.55}
+.hit .ln i.me{height:auto;background:var(--rose);opacity:1;font:400 19px/1.2 var(--show);padding:7px 8px 4px}
+
+@media (max-width:700px){
+  .stagebar{display:none}
+  .walk{padding:0;display:block}
+  .walk .phone{width:100%;height:100dvh}
+  .board{grid-template-columns:minmax(0,390px);padding:24px 0}
+}
+@media (max-width:359px){.main h1{font-size:30px}.start h1{font-size:39px}.sum{font-size:58px}.nm input,.nm .ink{font-size:28px}}
+@container (max-height:770px){.start .trunk{margin-top:-34px;width:100%;object-position:100% 60%}.start h1{font-size:40px;margin-bottom:8px}.start .fact{padding-top:12px}}
+@container (max-height:700px){.say .main h1{font-size:29px;margin-bottom:8px}.say .main{padding-bottom:8px}.cert:not(.gapcert){padding:31px 34px 22px}.cert .ttl{margin-bottom:8px}.start h1{font-size:38px;margin-bottom:10px}.mark{padding-top:18px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="stagebar"><b>Mera Hissa</b>
+  <div class="modes" role="group" aria-label="View"><button data-mode="walk" aria-pressed="true">Click through</button><button data-mode="board" aria-pressed="false">See every screen</button></div>
+</header>
+<div id="root"></div>
+
+<script type="module">
+/* ---------- engraved line work, all drawn by maths ---------- */
+const TAU=Math.PI*2, f1=n=>n.toFixed(1);
+const lace=(w,h,n=7,per=44,sw=.7)=>{let o='';for(let k=0;k<n;k++){let d='';for(let x=0;x<=w;x+=3)d+=(x?'L':'M')+x+' '+f1(h/2+(h/2-1)*Math.sin(TAU*x/per+k*Math.PI/n)*Math.cos(k*.42));o+=`<path d="${d}"/>`}
+  return `<g fill="none" stroke="currentColor" stroke-width="${sw}">${o}</g>`};
+const rosette=(cls,layers,sw=.6)=>{let o='';for(const [R,a,m,n] of layers)for(let k=0;k<n;k++){let d='';for(let i=0;i<=300;i++){const t=TAU*i/300,r=R*(1+a*Math.sin(m*t+TAU*k/n));d+=(i?'L':'M')+f1(100+r*Math.cos(t))+' '+f1(100+r*Math.sin(t))}o+=`<path d="${d}Z"/>`}
+  return `<svg class="${cls}" viewBox="0 0 200 200" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="${sw}">${o}</g></svg>`};
+const BIG=rosette('big',[[84,.13,24,9],[62,.17,16,9],[40,.24,12,9],[19,.42,8,8]],.32);
+const ROS=rosette('ros',[[80,.2,14,6],[56,.14,20,5]],1.1);
+const TINT=`<svg class="tint" width="100%" height="100%" aria-hidden="true"><defs><pattern id="tp" width="88" height="22" patternUnits="userSpaceOnUse">${lace(88,22,5,44,.8)}</pattern></defs><rect width="100%" height="100%" fill="url(#tp)"/></svg>`;
+
+const CORNER=(()=>{let o='';for(let k=0;k<4;k++){let d='';for(let i=0;i<=90;i++){const t=TAU*i/90,q=7*(1+.42*Math.sin(8*t+TAU*k/4));d+=(i?'L':'M')+f1(q*Math.cos(t))+' '+f1(q*Math.sin(t))}o+=`<path d="${d}Z"/>`}return o})();
+/* A frame walks the perimeter. gaps = [{at:0..1, ok, fresh}] leaves breaks, or redraws them. */
+function frame(w,h,gaps=[]){
+  const m=13,W=w-2*m,H=h-2*m,P=2*(W+H),half=.034;
+  const at=s=>{s=((s%P)+P)%P;if(s<W)return[m+s,m,0,-1];s-=W;if(s<H)return[m+W,m+s,1,0];s-=H;if(s<W)return[m+W-s,m+H,0,1];s-=W;return[m,m+H-s,-1,0]};
+  const rep=Math.round(P/34);
+  const strand=(k,a,b)=>{let d='';for(let s=a,e=0;!e;s+=2.5){if(s>=b){s=b;e=1}const[x,y,nx,ny]=at(s),o=8*Math.sin(TAU*rep*s/P+k*TAU/6);d+=(d?'L':'M')+f1(x+nx*o)+' '+f1(y+ny*o)}return d};
+  const cuts=[...gaps].sort((a,b)=>a.at-b.at);let runs=[],from=0;
+  for(const g of cuts){runs.push([from,(g.at-half)*P]);from=(g.at+half)*P}runs.push([from,P]);
+  let o='',r='',mend='';
+  for(let k=0;k<6;k++)for(const[a,b]of runs)o+=`<path d="${strand(k,a,b)}"/>`;
+  for(const g of cuts){const a=(g.at-half)*P,b=(g.at+half)*P;
+    if(g.ok)for(let k=0;k<6;k++)mend+=`<path ${g.fresh?'class="heal" pathLength="1" stroke-dasharray="1"':''} d="${strand(k,a,b)}"/>`;
+    else{const[x1,y1]=at(a),[x2,y2]=at(b);r+=`<path d="M${f1(x1)} ${f1(y1)}L${f1(x2)} ${f1(y2)}"/>`}}
+  const pins=cuts.filter(g=>!g.ok).map(g=>{const[x,y]=at(g.at*P);return`<span class="pin" style="left:${f1(x/w*100)}%;top:${f1(y/h*100)}%">${g.no}</span>`}).join('');
+  const i=24,cor=[[m,m],[w-m,m],[m,h-m],[w-m,h-m]].map(([x,y])=>`<g transform="translate(${x} ${y})"><rect x="-11" y="-11" width="22" height="22" fill="#fff9e8"/>${CORNER}</g>`).join('');
+  return `<svg class="frame" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width=".75">${o}<g stroke="#1d5b41" stroke-width="1">${mend}</g><rect x="${i}" y="${i}" width="${w-2*i}" height="${h-2*i}"/>${cor}</g><g stroke="#c4231a" stroke-width="1.4" stroke-dasharray="2 4">${r}</g></svg>${pins}`;
+}
+
+/* ---------- sums: ordinary code, ITC figures from NSE, 23 December 2026 close ---------- */
+const PRICE=303.9, BONUS=[[2010,2,'one free for each held'],[2016,1.5,'one free for every two']];
+const DIV=[[2008,3.5,0],[2009,3.7,0],[2010,10,0],[2011,4.45,1],[2012,4.5,1],[2013,5.25,1],[2014,6,1],[2015,6.25,1],[2016,8.5,1],[2017,4.75,2],[2018,5.15,2],[2019,5.75,2],[2020,10.15,2],[2021,10.75,2],[2022,11.5,2],[2023,15.5,2],[2024,13.75,2],[2025,14.35,2],[2026,14.5,2]];
+const COIN={coins5:@coins5@,coins10:@coins10@,coins15:@coins15@}; // picture widths, all at one scale
+const inr=(n,p=0)=>'₹'+n.toLocaleString('en-IN',{minimumFractionDigits:p,maximumFractionDigits:p});
+function worth(shares,year){
+  let n=shares;const steps=[[year,n,'on your certificate']];
+  for(const[y,x,t]of BONUS)if(y>year){n=Math.floor(n*x);steps.push([y,n,t])}
+  let d=0;for(const[y,v,b]of DIV)if(y>year){let h=shares;for(const[by,x]of BONUS.slice(0,b))if(by>year)h=Math.floor(h*x);d+=h*v}
+  return{n,steps,value:n*PRICE,div:d};
+}
+
+/* ---------- name comparison ---------- */
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const words=s=>s.trim().split(/\s+/).filter(Boolean), low=s=>words(s).join(' ').toLowerCase();
+const lev=(a,b)=>{const r=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){let p=r[0];r[0]=i;for(let j=1;j<=b.length;j++){const t=r[j];r[j]=Math.min(r[j]+1,r[j-1]+1,p+(a[i-1]!==b[j-1]));p=t}}return r[b.length]};
+const names=S=>S.whose==='died'?[S.name,S.death]:[S.name,S.pan,S.demat];
+function judge(S){
+  const v=names(S).map(low);if(v.some(x=>!x))return'wait';
+  const d=Math.max(...v.flatMap(a=>v.map(b=>lev(a,b))));
+  return d===0?'same':d<=2?'close':'differ';
+}
+const inked=(s,S)=>s.split(/(\s+)/).map(w=>/\S/.test(w)&&names(S).some(n=>n.trim()&&!words(n).some(x=>x.toLowerCase()===w.toLowerCase()))?`<em>${esc(w)}</em>`:esc(w)).join('');
+
+/* ---------- gaps in the claim ---------- */
+const PAPERS=[['cert','The original share certificate','','Original certificate not found yet','A lost certificate needs extra papers, and a police report if the shares are worth over ₹5 lakh.'],
+ ['id','Copies of PAN and Aadhaar','','No PAN and Aadhaar copies yet','Sign the copies. They go to the company, never to us.'],
+ ['cml','Client master list','Your broker can give you this','No client master list yet','Ask your broker for it. It proves the demat account is yours.'],
+ ['chq','A cancelled cheque','','No cancelled cheque yet','Use the account where dividends should be paid. Draw two lines across it and write “cancelled”.']];
+const DONE={name:'Proof for the names',sign:'New signature confirmed',heir:'Proof for the heir',cert:'Original certificate',id:'PAN and Aadhaar copies',cml:'Client master list',chq:'Cancelled cheque'};
+const PLACE=n=>n<5?[.143,.393,.643,.893]:n<6?[.095,.19,.393,.643,.893]:[.095,.19,.393,.595,.69,.893];
+function gaps(S){
+  const g=[],j=judge(S);
+  if(j==='differ')g.push(['name','The names don’t match','Get proof that both names belong to one person, such as a marriage certificate or a gazette notice.']);
+  if(j==='close')g.push(['name','The spelling differs','Ask the company if a signed affidavit is enough for a small spelling difference.']);
+  if(S.sign==='yes')g.push(['sign','Your signature has changed','Ask your bank to confirm your new signature on Form ISR-2.']);
+  if(S.whose==='died')g.push(['heir','The owner has died','You’ll need the death certificate and proof that you are an heir. Ask the company which proof it accepts.']);
+  for(const p of PAPERS)if(!S.have[p[0]])g.push([p[0],p[3],p[4]]);
+  return g.map((x,i)=>({id:x[0],h:x[1],p:x[2],no:i+1,at:PLACE(g.length)[i],ok:!!S.closed[x[0]],fresh:S.fresh===x[0]}));
+}
+
+/* ---------- screens ---------- */
+const art=(n,c='')=>`<img class="art ${n} ${c}" src="art/${n}.webp" alt="" decoding="sync">`;
+const RAYS=`<svg class="rays" viewBox="-600 -600 1200 1200" aria-hidden="true">${Array.from({length:28},(_,i)=>{const a=TAU*i/28,b=a+TAU/56;return`<path fill="#f39a1c" opacity=".62" d="M0 0L${f1(900*Math.cos(a))} ${f1(900*Math.sin(a))}L${f1(900*Math.cos(b))} ${f1(900*Math.sin(b))}Z"/>`}).join('')}</svg>`;
+const FLOW=['say','spell','worth','ask','names','papers','gaps','letter'];
+const icon=(p,s=24,x='')=>`<svg ${x} width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true">${p}</svg>`;
+function top(id){
+  const i=FLOW.indexOf(id),p=i<0?0:(i+1)/FLOW.length*100;
+  return `<div class="top"><button class="back" data-back aria-label="Back">${icon('<path d="M15 4l-8 8 8 8"/>')}</button>${i<0?'':`<div class="prog" role="img" aria-label="Step ${i+1} of ${FLOW.length}"><svg viewBox="0 0 280 22" preserveAspectRatio="none" style="opacity:.22">${lace(280,22,6,35,.9)}</svg><svg viewBox="0 0 280 22" preserveAspectRatio="none" style="clip-path:inset(0 ${100-p}% 0 0)">${lace(280,22,6,35,1.1)}</svg></div>`}</div>`;
+}
+const page=(id,main,foot='',pic='')=>`<section class="scr ${id}">${TINT}${top(id)}<div class="main${pic?' pic':''}">${pic?`<div>${main}</div>${pic}`:main}</div>${foot?`<div class="foot">${foot}</div>`:''}</section>`;
+const next=(t,to,off)=>`<button class="go" data-go="${to}" ${off?'disabled':''}>${t}</button>`;
+const first=s=>words(s)[0]||'';
+
+const HEAR={
+ en:(a,b)=>`The certificate says ${a} and the other papers say ${b}. The company needs proof that both names belong to one person. A marriage certificate or a gazette notice can show this.`,
+ hi:(a,b)=>`शेयर सर्टिफ़िकेट पर ${a} लिखा है और बाकी कागज़ों पर ${b}। कंपनी को सबूत चाहिए कि दोनों नाम एक ही व्यक्ति के हैं। विवाह प्रमाणपत्र या गज़ट की सूचना से यह दिखाया जा सकता है।`,
+ kn:(a,b)=>`ಷೇರು ಪ್ರಮಾಣಪತ್ರದಲ್ಲಿ ${a} ಎಂದಿದೆ, ಬೇರೆ ದಾಖಲೆಗಳಲ್ಲಿ ${b} ಎಂದಿದೆ. ಎರಡೂ ಹೆಸರು ಒಬ್ಬರದೇ ಎಂದು ಕಂಪನಿಗೆ ಪುರಾವೆ ಬೇಕು. ವಿವಾಹ ಪ್ರಮಾಣಪತ್ರ ಅಥವಾ ಗೆಜೆಟ್ ಪ್ರಕಟಣೆ ಇದನ್ನು ತೋರಿಸಬಹುದು.`};
+
+const SCR={
+start:()=>`<section class="scr start">${RAYS}${BIG}
+  <div class="mark"><span>Mera Hissa</span><span lang="hi">मेरा हिस्सा</span></div>${art('trunk')}
+  <div class="main"><h1>Old shares in the family?</h1>
+    <p style="font-size:19px;line-height:1.35;margin-bottom:16px;max-width:30ch">Find the mistakes in your claim before the company does.</p>
+    <div class="fact"><strong>55%</strong><span>of claims processed in the four years to March 2026 were rejected. In the last six months it was 25%.</span></div></div>
+  <div class="foot">${next('Check a claim','say')}<button class="quiet" data-go="lists">Look for a name in company lists</button>
+    <p class="vow">We never ask for PAN, Aadhaar or bank numbers.</p></div></section>`,
+
+say:S=>{const n=S.heard,F=(k,l,i,x='')=>`<label class="fld"><span>${l}</span><input data-f="${k}" value="${esc(n>i?S[k]:'')}" class="${S.mic&&n===i+1?'new':''}" autocomplete="off" ${x}></label>`;
+  return page('say',`<h1>What does the certificate say?</h1>
+  <div class="cert">${frame(342,306)}<div class="ttl">Share certificate</div>${F('name','Name on it',0)}${F('company','Company',1)}<div class="pair">${F('shares','Number of shares',2,'inputmode="numeric"')}${F('year','Year',3,'inputmode="numeric"')}</div></div>
+  <button class="mic ${S.mic?'on':''}" data-mic><i>${ROS}${art('mic')}</i><span><b>${S.mic?'Listening':n>3?'Say it again':'Read it out'}</b><small>${S.mic?'“Sunita Sharma, ITC, fifty shares, 2007”':'In any language. Or tap a line and type.'}</small></span></button>`,
+  next('Check the spelling','spell',n<4||S.mic))},
+
+spell:S=>page('spell',`<h1>Is every letter right?</h1><p class="hint">One wrong letter can hold up a claim. Tap a box to fix it.</p>
+  ${words(S.name).map((w,i)=>`<div class="word" role="group" aria-label="${esc(w)}">${[...w].map((c,j)=>`<input data-l="${i}-${j}" maxlength="1" value="${esc(c)}" aria-label="Letter ${j+1}" autocomplete="off">`).join('')}</div>`).join('')}
+  <button class="hear" style="margin:0" data-hear>${icon('<path d="M4 9v6h4l5 4V5L8 9zM17 9a4 4 0 0 1 0 6"/>')}<span>${S.playing?'Reading it out':'Read it back to me'}</span></button>`,
+  next('Yes, that’s right','worth'),art('inkpot','low')),
+
+worth:S=>{const sh=parseInt(S.shares)||0,yr=parseInt(S.year)||0,known=/^itc\b/i.test(S.company.trim())&&sh>0&&yr>=2006&&yr<=2026;
+  if(!known)return page('worth',`<h1>We can’t work out the value</h1><p class="hint">${yr&&yr<2006?'Records before 2006 have holes, so a figure could be badly wrong. The company can tell you how many shares there are today.':'This design only holds figures for ITC from 2006 on. You can still check the claim.'}</p>`,next('Next','ask'));
+  const w=worth(sh,yr),mx=w.n;
+  return page('worth',`<p style="font-size:19px">Today this could be worth</p><p class="sum etch">${inr(w.value)}</p><p class="note">${w.n.toLocaleString('en-IN')} ITC shares at ₹303.90, the NSE closing price on 23 December 2026.</p>
+  <ul class="stacks">${w.steps.map(([y,n,x],i)=>{const c=['coins5','coins10','coins15'][3-w.steps.length+i];return`<li style="--w:${COIN[c]}">${art(c)}<b>${n}</b><span>${y}, ${x}</span></li>`}).join('')}</ul>
+  <div class="divs"><b>${inr(w.div,2)}</b><span>in dividends after ${yr}, if none were ever paid. Before tax.</span></div>
+  <p class="note">This is an estimate. It leaves out ITC Hotels shares from the 2025 split. The company decides the final count.</p>`,next('Next','ask'))},
+
+names:S=>{const j=judge(S),row=(k,l)=>`<div class="nm"><label for="${k}">${l}</label><div class="ink" aria-hidden="true">${inked(S[k],S)}</div><input id="${k}" data-n="${k}" value="${esc(S[k])}" autocomplete="off" spellcheck="false"></div>`;
+  const pick=(a,b)=>words(a).filter(w=>!words(b).some(x=>x.toLowerCase()===w.toLowerCase())).join(' ')||a, other=names(S).find(n=>low(n)!==low(S.name))||S.name;
+  const V={wait:`<div class="verdict"><h2>Say or type every name</h2></div>`,
+   same:`<div class="verdict good" role="status"><h2>The names match</h2><p>Nothing to fix here.</p></div>`,
+   close:`<div class="verdict bad" role="status"><h2>The spelling is slightly different</h2><p>Ask the company if a signed affidavit is enough.</p></div>`,
+   differ:`<div class="verdict bad" role="status"><h2>These names don’t match</h2><p lang="${S.lang}">${HEAR[S.lang](esc(pick(S.name,other)),esc(pick(other,S.name)))}</p>
+   <div class="langs">${[['en','English'],['hi','हिन्दी'],['kn','ಕನ್ನಡ']].map(([k,t])=>`<button data-lang="${k}" lang="${k}" aria-pressed="${S.lang===k}">${t}</button>`).join('')}<button class="hear" data-hear>${icon('<path d="M4 9v6h4l5 4V5L8 9zM17 9a4 4 0 0 1 0 6"/>')}<span>${S.playing?'Playing':'Listen'}</span></button></div></div>`}[j];
+  return page('names',`<h1>Do the names match?</h1><p class="hint">Say or type each name exactly as it’s printed.</p><div class="idcard">${row('name','On the share certificate')}${S.whose==='died'?row('death','On the death certificate'):row('pan','On the PAN card')+row('demat','On the demat account')}<div data-verdict>${V}</div></div>`,next('Next','papers',j==='wait'))},
+
+ask:S=>page('ask',`<h1 style="margin-bottom:26px">Whose certificate is it?</h1><div class="who" role="group">${[['me','Mine'],['rel','A living relative’s'],['died','Someone who has died']].map(([v,x])=>`<button data-yn="whose:${v}" aria-pressed="${S.whose===v}">${x}</button>`).join('')}</div>
+  ${S.whose==='died'?'<p class="note">We’re sorry. The family can still claim, with a few more papers.</p>':S.whose?`<div class="q"><h2>Has ${S.whose==='me'?'your':esc(first(S.name))+'’s'} signature changed since ${esc(S.year)}?</h2><div class="yn" role="group">${[['no','No'],['yes','Yes']].map(([v,x])=>`<button data-yn="sign:${v}" aria-pressed="${S.sign===v}">${x}</button>`).join('')}</div></div><p class="note">The company compares it with the old one it has on file.</p>`:''}`,next('Compare the names','names',!S.whose||(S.whose!=='died'&&!S.sign)),art('specs','low')),
+
+papers:S=>page('papers',`<h1>What do you have at home?</h1><p class="hint">Just tick. Please don’t photograph anything.</p>
+  ${PAPERS.map(p=>`<button class="tick" role="checkbox" aria-checked="${!!S.have[p[0]]}" data-tick="${p[0]}"><span class="bx"><svg viewBox="0 0 44 44" fill="none" stroke="currentColor" stroke-width="4.5"><path pathLength="1" d="M8 24l10 11L38 7"/></svg></span><span>${p[1]}${p[2]?`<small>${p[2]}</small>`:''}</span></button>`).join('')}`,next('Find the gaps','gaps'),art('file','low')),
+
+gaps:S=>{const g=gaps(S),open=g.filter(x=>!x.ok).length;
+  return page('gaps',`<div class="cert gapcert">${frame(342,262,g)}<div class="in" role="status">${open?`<span class="n">${open}</span><span class="t">${open===1?'gap':'gaps'} to close before you file</span>`:`${art('lotus')}<span class="t" style="font-size:33px;color:var(--green)">No gaps left</span><p class="note" style="margin-top:4px">The company and the IEPF Authority still decide.</p>`}</div></div>
+  ${g.length?'<div class="todo">':''}${g.map(x=>`<div class="gap ${x.ok?'ok':''}"><span class="no">${x.ok?icon('<path d="M5 12l5 5 9-11"/>',18,'style="margin-top:-2px"'):x.no}</span><div><h2>${x.ok?DONE[x.id]:x.h}</h2><p>${x.p}</p><button data-close="${x.id}">${x.ok?'Undo':'I have this now'}</button></div></div>`).join('')}${g.length?'</div>':''}`,next('Write to the company','letter'))},
+
+letter:S=>{const L=letter(S);return page('letter',`<div class="head"><h1>Your letter is ready</h1><p class="hint">Fill in the red blanks yourself. We never see them.</p>${art('postbox')}</div><div class="ltr">${L.map(p=>`<p>${esc(p).replace(/\[(.+?)\]/g,'<span class="fill">$1</span>').replace(/\n/g,'<br>')}</p>`).join('')}</div>`,
+  `<button class="go" data-copy>${S.copied||'Copy the letter'}</button><button class="quiet" data-go="gaps">Back to the gaps</button>`)},
+
+lists:S=>page('lists',`<div class="head look"><h1>Look for a family name</h1><p class="hint">We read the public lists that companies must publish.</p>${art('magnifier')}</div>
+  <label class="fld plain"><span>Name</span><input data-q="qn" value="${esc(S.qn)}" autocomplete="off"></label><label class="fld plain"><span>Company</span><input data-q="qc" value="${esc(S.qc)}" autocomplete="off"></label>
+  ${S.found?`<div class="hit" role="status"><h2>A similar name is on page 14</h2><p>${esc(S.qc)}, unclaimed dividends, 2018–19 (sample result)</p><div class="ln"><i></i><i style="width:82%"></i><i class="me">${esc(S.qn)}</i><i style="width:91%"></i><i style="width:76%"></i></div><p class="note" style="margin-top:12px">We don’t show addresses or amounts. Someone else may share this name.</p></div>`:''}`,
+  S.found?next('Check this claim','say'):`<button class="go" data-find ${S.qn.trim()&&S.qc.trim()?'':'disabled'}>Search the lists</button>`)
+};
+function letter(S){
+  const j=judge(S),dead=S.whose==='died',rel=S.whose==='rel';
+  return [`To: The Nodal Officer (IEPF)\n${S.company}`,`Subject: Unclaimed shares in the name of ${S.name}`,
+  `${dead?`I am a family member of the late ${S.name}, who held`:rel?`I am writing for ${S.name}, who holds`:'I hold'} a certificate for ${S.shares} shares of ${S.company}, issued in ${S.year}. The folio number is [folio number].`,
+  `I believe these shares may have been moved to the Investor Education and Protection Fund. Please tell me in writing:`,
+  `1. whether they were moved, and when\n2. how many shares there are today, with any bonus shares\n3. which dividends are unpaid\n4. which papers you need to confirm ${rel?'the':'my'} entitlement`,
+  ...(!dead&&(j==='differ'||j==='close')?[`The certificate is in the name of ${S.name}. ${low(S.pan)===low(S.demat)?`My PAN card and demat account say ${S.pan}.`:`My PAN card says ${S.pan} and my demat account says ${S.demat}.`} ${rel?'Both names belong to the same person.':'Both names are mine.'} Please tell me what proof you accept.`]:[]),
+  ...(dead&&j!=='same'&&j!=='wait'?[`The death certificate says ${S.death}. Both names belong to the same person. Please tell me what proof you accept.`]:[]),
+  ...(!dead&&S.sign==='yes'?[`${rel?'The':'My'} signature has changed since then. Please tell me how to update it.`]:[]),
+  `[your name]\n[phone number]\n[signature and date]`];
+}
+
+/* ---------- state and wiring ---------- */
+const fresh=()=>({at:'start',name:'Sunita Sharma',company:'ITC Limited',shares:'50',year:'2007',pan:'Sunita Verma',demat:'Sunita Verma',heard:0,mic:false,lang:'en',whose:'',death:'',sign:'',have:{},closed:{},qn:'Sunita Sharma',qc:'ITC Limited',found:false});
+let S=fresh(),mode=location.hash==='#all'?'board':'walk',trail=[],timers=[];
+const USES={'Start':'No Sarvam product here','Say it':'Saaras turns your voice into text','Check the spelling':'Bulbul reads the name back to you','See the worth':'Ordinary code and NSE data, no AI','Whose certificate':'Ordinary code','Compare names':'Prism judges if two names are one person','Compare names, in Kannada':'Translate writes it, Bulbul says it','Papers at home':'Ordinary code','The gaps':'Ordinary code','One gap closed':'Ordinary code','No gaps left':'Ordinary code','The letter':'Sarvam 105B drafts it','Company lists':'Document AI reads the public PDFs'};
+const root=document.getElementById('root'),stop=()=>{timers.forEach(clearTimeout);timers=[]};
+const later=(f,t)=>timers.push(setTimeout(f,t));
+// hide a picture when the phone is too short to show it properly
+function fit(){root.querySelectorAll('.low').forEach(i=>i.style.visibility=i.clientHeight<120?'hidden':'')}
+addEventListener('resize',fit);document.fonts.ready.then(fit);
+function draw(keep){render(keep);fit()}
+function render(keep){
+  document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===mode));
+  if(mode==='board'){
+    const full={...fresh(),heard:4,whose:'me',sign:'no',have:{cert:1,id:1,cml:1}};
+    const B=[['Start','start',{}],['Say it','say',{heard:2,mic:true}],['Check the spelling','spell',{}],['See the worth','worth',{}],['Whose certificate','ask',{}],['Compare names','names',{}],['Compare names, in Kannada','names',{lang:'kn'}],['Papers at home','papers',{}],['The gaps','gaps',{}],['One gap closed','gaps',{closed:{name:1}}],['No gaps left','gaps',{closed:{name:1,chq:1}}],['The letter','letter',{}],['Company lists','lists',{found:true}]];
+    root.innerHTML=`<div class="board">${B.map(([t,id,x])=>`<figure><figcaption><b>${t}</b>${USES[t]}</figcaption><div class="phone" inert>${SCR[id]({...full,...x})}</div></figure>`).join('')}</div>`;return;
+  }
+  const m=root.querySelector('.main'),y=keep&&m?m.scrollTop:0;
+  root.innerHTML=`<main class="walk"><div class="phone">${SCR[S.at](S)}</div></main>`;
+  root.querySelector('.main').scrollTop=y;
+}
+function go(to){stop();trail.push(S.at);S.at=to;S.mic=S.playing=false;S.fresh=S.copied=null;draw();}
+const refocus=q=>root.querySelector(q)?.focus({preventScroll:true});
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b||b.disabled)return;const d=b.dataset;
+  if(d.mode){stop();mode=d.mode;scrollTo(0,0);return draw()}
+  if(d.go)return go(d.go);
+  if('back'in d){stop();S.mic=S.playing=false;S.at=trail.pop()||'start';return draw()}
+  if('mic'in d){stop();if(S.mic){S.mic=false;S.heard=4;return draw(1)}
+    const s=fresh();Object.assign(S,{name:s.name,company:s.company,shares:s.shares,year:s.year,mic:true,heard:0});draw(1);
+    [1,2,3,4].forEach(i=>later(()=>{S.heard=i;draw(1)},700*i+300));later(()=>{S.mic=false;draw(1)},3900);return}
+  if('hear'in d){stop();S.playing=true;draw(1);refocus('[data-hear]');later(()=>{S.playing=false;draw(1)},3500);return}
+  if(d.lang){S.lang=d.lang;draw(1);return refocus(`[data-lang=${d.lang}]`)}
+  if(d.yn){const[k,v]=d.yn.split(':');S[k]=v;if(k==='whose'){if(v==='died')S.sign='';S.death=S.death||S.name}draw(1);return refocus(`[data-yn="${d.yn}"]`)}
+  if(d.tick){S.have[d.tick]=!S.have[d.tick];b.setAttribute('aria-checked',S.have[d.tick]);return}
+  if(d.close){S.closed[d.close]=!S.closed[d.close];S.fresh=S.closed[d.close]?d.close:null;draw(1);if(S.fresh)root.querySelector('.main').scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});return refocus(`[data-close=${d.close}]`)}
+  if('find'in d){S.found=true;return draw(1)}
+  if('copy'in d){const t=letter(S).join('\n\n').replace(/\[(.+?)\]/g,'________ ($1)');
+    const done=m=>{S.copied=m;draw(1);refocus('[data-copy]')};
+    (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>done('Letter copied'),()=>done('Couldn’t copy. Select the text instead'));}
+});
+document.addEventListener('input',e=>{
+  const t=e.target,d=t.dataset;
+  if(d.f){stop();root.querySelectorAll('[data-f]').forEach(i=>S[i.dataset.f]=i.value);const full=[...root.querySelectorAll('[data-f]')].every(i=>i.value.trim());S.mic=false;S.heard=full?4:0;root.querySelector('.go').disabled=!full}
+  if(d.l){S.name=[...root.querySelectorAll('.word')].map(w=>[...w.querySelectorAll('input')].map((i,j)=>j?i.value.toLowerCase():i.value.toUpperCase()).join('')).filter(Boolean).join(' ');if(t.value)(t.nextElementSibling||t).focus()}
+  if(d.n){S[d.n]=t.value;S.playing=false;stop();
+    // swap only the parts around the field, so the phone keyboard stays put
+    const n=document.createElement('div');n.innerHTML=SCR.names(S);
+    const a=root.querySelectorAll('.ink'),b=n.querySelectorAll('.ink');a.forEach((x,i)=>x.innerHTML=b[i].innerHTML);
+    root.querySelector('[data-verdict]').innerHTML=n.querySelector('[data-verdict]').innerHTML;
+    root.querySelector('.go').disabled=n.querySelector('.go').disabled}
+  if(d.q){S[d.q]=t.value;S.found=false;root.querySelector('.hit')?.remove();const f=root.querySelector('.foot');f.innerHTML=`<button class="go" data-find ${S.qn.trim()&&S.qc.trim()?'':'disabled'}>Search the lists</button>`}
+});
+draw();
+</script>
+</body>
+</html>

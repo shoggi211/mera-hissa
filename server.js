@@ -1,0 +1,119 @@
+// Mera Hissa server. Serves the app and stands between it and Sarvam, so the API key never reaches the browser.
+// It keeps no names, no recordings and no logs of what people say.
+import { createServer } from 'node:http';
+import { readFile } from 'node:fs/promises';
+import { existsSync } from 'node:fs';
+import { extname, join, normalize, sep } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+
+const HERE = fileURLToPath(new URL('.', import.meta.url));
+if (!process.env.SARVAM_API_KEY && existsSync(join(HERE, '.env'))) process.loadEnvFile(join(HERE, '.env'));
+
+const { SarvamError } = await import('./lib/sarvam.js');
+const { compare } = await import('./lib/names.js');
+const { hearCertificate } = await import('./lib/certificate.js');
+const { known, adviceText, adviceAudio, nameAudio } = await import('./lib/voice.js');
+
+const PUBLIC = join(HERE, 'public');
+const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.json': 'application/json' };
+const HEADERS = {
+  'X-Content-Type-Options': 'nosniff',
+  'Referrer-Policy': 'no-referrer',
+  'Permissions-Policy': 'microphone=(self), camera=(), geolocation=()',
+  'Content-Security-Policy': "default-src 'self'; img-src 'self' data:; media-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; frame-ancestors 'none'; base-uri 'none'; form-action 'none'",
+};
+
+class Refused extends Error {
+  constructor(status, code) { super(code); this.status = status; this.code = code; }
+}
+
+/* ---------- limits, so one visitor or one bad day cannot use up the credit ---------- */
+const PER_VISITOR = +process.env.CALLS_PER_VISITOR || 60;  // per 10 minutes
+const PER_DAY = +process.env.CALLS_PER_DAY || 2000;        // everyone together
+const seen = new Map();
+let day = '', total = 0;
+function spend(req) {
+  const now = Date.now(), today = new Date(now).toISOString().slice(0, 10);
+  if (today !== day) { day = today; total = 0; }
+  if (seen.size > 5000) for (const [k, v] of seen) if (v.until < now) seen.delete(k);
+  const who = (process.env.TRUST_PROXY && req.headers['x-forwarded-for']?.split(',').at(-1).trim()) || req.socket.remoteAddress;
+  let v = seen.get(who);
+  if (!v || v.until < now) seen.set(who, v = { n: 0, until: now + 600_000 });
+  if (++v.n > PER_VISITOR || ++total > PER_DAY) throw new Refused(429, 'too_many');
+}
+
+async function body(req, max) {
+  const parts = []; let size = 0;
+  for await (const p of req) { if ((size += p.length) > max) throw new Refused(413, 'too_big'); parts.push(p); }
+  return Buffer.concat(parts);
+}
+async function json(req) {
+  try { return JSON.parse(await body(req, 4096)) ?? {}; } catch (e) { throw e instanceof Refused ? e : new Refused(400, 'bad_request'); }
+}
+const aName = v => {
+  if (typeof v !== 'string' || !v.trim() || v.length > 80) throw new Refused(400, 'bad_name');
+  return v.trim().replace(/\s+/g, ' ');
+};
+
+const API = {
+  async certificate(req) {
+    const type = (req.headers['content-type'] || '').split(';')[0];
+    if (!/^(audio|video)\/(webm|ogg|mp4|mpeg|wav|x-wav|x-m4a)$/.test(type)) throw new Refused(415, 'bad_audio');
+    const audio = await body(req, 3_000_000);
+    if (audio.length < 1000) throw new Refused(400, 'no_sound');
+    return hearCertificate(audio, type);
+  },
+  async names(req) {
+    const { names } = await json(req);
+    if (!Array.isArray(names) || names.length < 2 || names.length > 3) throw new Refused(400, 'bad_request');
+    const n = names.map(aName), pairs = [];
+    for (let i = 0; i < n.length; i++) for (let j = i + 1; j < n.length; j++) pairs.push([i, j]);
+    return { pairs: await Promise.all(pairs.map(async ([i, j]) => {
+      const { kind, sure, p } = await compare(n[i], n[j]);
+      return { between: [i, j], kind, sure, p };
+    })) };
+  },
+  async advice(req) {
+    const { kind, lang } = await json(req);
+    if (!known(kind, lang)) throw new Refused(400, 'bad_request');
+    return { text: await adviceText(kind, lang) };
+  },
+  async speak(req) {
+    const { kind, lang, name } = await json(req);
+    if (name !== undefined) return nameAudio(aName(name));
+    if (!known(kind, lang)) throw new Refused(400, 'bad_request');
+    return adviceAudio(kind, lang);
+  },
+};
+
+export async function handle(req, res) {
+  const send = (status, type, data, extra = {}) => { res.writeHead(status, { ...HEADERS, 'Content-Type': type, 'Content-Length': Buffer.byteLength(data), ...extra }); res.end(req.method === 'HEAD' ? undefined : data); };
+  const path = new URL(req.url, 'http://x').pathname;
+  if (path.startsWith('/api/')) {
+    const no = { 'Cache-Control': 'no-store' };
+    try {
+      const f = Object.hasOwn(API, path.slice(5)) && API[path.slice(5)];
+      if (!f) throw new Refused(404, 'not_found');
+      if (req.method !== 'POST') throw new Refused(405, 'post_only');
+      spend(req);
+      const out = await f(req);
+      return Buffer.isBuffer(out) ? send(200, 'audio/mpeg', out, no) : send(200, TYPES['.json'], JSON.stringify(out), no);
+    } catch (e) {
+      if (e instanceof Refused) return send(e.status, TYPES['.json'], JSON.stringify({ error: e.code }), e.status === 413 ? { ...no, Connection: 'close' } : no);
+      // Say what failed, never what was sent.
+      console.error(new Date().toISOString(), path, e instanceof SarvamError ? e.message : e.stack);
+      return send(e instanceof SarvamError ? 502 : 500, TYPES['.json'], JSON.stringify({ error: e.code === 'no_key' ? 'no_key' : 'unavailable' }), no);
+    }
+  }
+  if (req.method !== 'GET' && req.method !== 'HEAD') return send(405, 'text/plain', 'Method not allowed');
+  try {
+    const file = normalize(join(PUBLIC, decodeURIComponent(path === '/' ? '/index.html' : path)));
+    if (!file.startsWith(PUBLIC + sep)) throw 0;
+    return send(200, TYPES[extname(file)] || 'application/octet-stream', await readFile(file), { 'Cache-Control': extname(file) === '.webp' ? 'public, max-age=86400' : 'no-cache' });
+  } catch { return send(404, 'text/plain', 'Not found'); }
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const port = +process.env.PORT || 3000, host = process.env.HOST || '127.0.0.1';
+  createServer(handle).listen(port, host, () => console.log(`Mera Hissa is at http://${host === '127.0.0.1' ? 'localhost' : host}:${port}${process.env.SARVAM_API_KEY ? '' : '  (no Sarvam key yet, so voice and name checks are off)'}`));
+}
