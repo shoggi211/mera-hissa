@@ -42,10 +42,20 @@ def nice(n):
     return re.sub(r'( (Private|Pvt|Limited|Ltd)\b\.?)+$', '', ' '.join(out))
 
 
+HEADING = re.compile(r'un-?(paid|claimed)|\biepf\b|^note\b|dividend (amount|for)|redemption amount|protec.{1,3}on fund', re.I)
+HOME = re.compile(r'\b(vill|village|plot|flat|c\Wo|r\Wo|h\.? ?no|house no|room no|near|opp|taluka|dist|bldg|building|bungalow|soc|society|apartments?|(at|and) post|floor)\b(?!.*\b(ltd|limited|pvt|trust|bank|co|company|fund|finance|securities|investments?)\b)', re.I)
+
+
 def tidy(n):
     """Takes off what the list printed around a name: a row or share number, a bank account, a zero typed for the letter O. None when it is no name."""
+    if HEADING.search(n): return None
+    at = not re.search(r'co-?op|housing|society ltd', n, re.I) and HOME.search(n)
+    if at and len(n[:at.start()].split()) > 1: # an address ran into the name; the app never shows addresses
+        n = n[:at.start()].strip(' ,-')
+        if len(n) > 40: n = ' '.join(n.split()[:3])
     if not re.search(r'[\d\\]', n): return n
     n = re.sub(r'(?<=[A-Za-z])0+(?=[A-Za-z])|(?<=[A-Za-z]{2})0$', lambda m: 'O' * len(m[0]), n)
+    n = re.sub(r'(?<=[A-Z])99(?=[A-Z]|\b)', 'IN', n) # one registrar's lists print S99GH for SINGH
     n = re.sub(r'\s+(SB\s+|A/C\s.*?)?\d+\s.*\bBANK\b.*$', '', re.sub(r'^\d+[\s.)]+(?=[A-Za-z])', '', n), flags=re.I)
     if not re.search(r'\b(FUND|TRUST|SCHEME|MF|SERIES|PLAN)\b', n, re.I): n = re.sub(r'(?<=[A-Za-z.])[\s,\-]*\d[\d.,/\-]*[A-Z]?\W*$', '', n)
     n = n.strip(' ,-/')
