@@ -13,7 +13,7 @@ Made for the Sarvam Year-End Hackathon, Save More Money track. Work in progress.
 | Product | Job | Code |
 |---|---|---|
 | Saaras v4 | Turns speech in any language into text, in English letters | `lib/sarvam.js`, `lib/certificate.js` |
-| Document AI | Reads the PDF lists that companies publish, scanned or digital | `lib/sarvam.js`, `lib/lists.js`, `tools/read-list.js` |
+| Document AI | Reads scanned pages in the PDF lists that companies publish | `lib/sarvam.js`, `lib/lists.js`, `tools/read-list.js` |
 | Sarvam 105B | Sorts that text into name, company, shares and year | `lib/certificate.js` |
 | Prism | Decides how two names differ: spelling, short form, new surname, or another person. Also drops search results that only look alike | `lib/names.js`, `lib/lists.js` |
 | Translate | Puts the advice into 10 Indian languages | `lib/voice.js` |
@@ -38,14 +38,18 @@ We wrote the pairs ourselves, so treat this as a first check, not proof. Run it 
 Checked on 24 December 2026:
 
 - A made-up list, drawn as a crooked scan: Document AI read 56 of 56 names correctly.
-- Three real lists from Exide Industries and POWERGRID, 22 pages: 1,768 names, the same count as the lists' own numbering. We counted rows and did not check every spelling.
+- Three real lists from Exide Industries and POWERGRID, 22 pages: 1,768 names, the same count as the lists' own numbering.
+- These three have text inside, so a free reader on our own computer can do them too. It gave the same name as Document AI on 1,767 of 1,768 rows.
 - 135 names from those lists, searched with the words in reverse order: all 135 found.
 
 The names are not in this repository. Read a list yourself with:
 
 ```
-node --env-file=.env tools/read-list.js <id> <https address of the PDF> "<Company>" "<what the list is>"
+pip install pymupdf
+node tools/read-list.js <id> <https address of the PDF> "<Company>" "<what the list is>"
 ```
+
+Pages with text inside are read on your computer for free. If some pages are scans, the tool says how many and what Document AI would cost, and reads them only if you add `--paid`. PyMuPDF is used only by this tool, not by the app, and has its own licence (AGPL).
 
 Only names and page numbers are kept, in `data/`, which git ignores. Addresses, amounts and folio numbers are dropped. Results link to the company's own PDF.
 
