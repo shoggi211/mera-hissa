@@ -60,7 +60,7 @@ def pdf_rows(data, c):
                     yield number, join(column(words, x0, x1, top, bottom) for x0, x1 in zip(c['name'], c['name'][1:]))
                 continue
             for i, a in enumerate(rows):
-                if c['mode'] == 'line': lo, hi = a[1] - 3, a[1] + 3
+                if c['mode'] == 'line': lo, hi = a[1] - c.get('tol', 3), a[1] + c.get('tol', 3)
                 elif c['mode'] == 'top': lo, hi = a[1] - 3, rows[i + 1][1] - 3 if i + 1 < len(rows) else a[1] + 40
                 else: lo, hi = (rows[i - 1][1] + 3 if i else max(a[1] - 40, c.get('below', 0))), a[1] + 3  # 'bottom'
                 if c.get('breaks'): yield number, join([column(words, n0, n1, lo, hi)]); continue

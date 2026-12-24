@@ -115,3 +115,16 @@ test('limits: one visitor cannot use up the credit', async () => {
   let last; for (let i = 0; i < 45; i++) last = await post('names', { names: ['A', 'A'] });
   assert.equal(last.status, 429);
 });
+
+test('lists: the packed files load, with places, years and stayed marks intact', async () => {
+  const { mkdtempSync, mkdirSync, writeFileSync, rmSync } = await import('node:fs'), { tmpdir } = await import('node:os'), { gzipSync } = await import('node:zlib');
+  const { loadLists } = await import('../lib/lists.js');
+  const dir = mkdtempSync(`${tmpdir()}/pack-`);
+  try {
+    mkdirSync(`${dir}/pack`);
+    writeFileSync(`${dir}/pack/lists.json`, JSON.stringify([{ id: 'a', company: 'A', title: 'Unpaid dividend list, 2024' }, { id: 'b', company: 'B', title: 'Old list', year: 2011 }]));
+    writeFileSync(`${dir}/pack/names.txt.gz`, gzipSync('ASHA RAO\t0:3 1:7:1\nN. IYER\t1:0'));
+    const [a, b] = loadLists(dir);
+    assert.deepEqual([a.year, a.names, b.year, b.names], [2024, [{ n: 'ASHA RAO', p: 3 }], 2011, [{ n: 'ASHA RAO', p: 7, t: 1 }, { n: 'N. IYER', p: 0 }]]);
+  } finally { rmSync(dir, { recursive: true }); }
+});

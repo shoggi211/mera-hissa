@@ -35,15 +35,18 @@ We wrote the pairs ourselves, so treat this as a first check, not proof. Run it 
 
 ## Does the name search work?
 
-Checked on 24 December 2026:
+Checked on 24 and 25 December 2026:
 
 - A made-up list, drawn as a crooked scan: Document AI read 56 of 56 names correctly.
 - Three real lists from Exide Industries and POWERGRID, 22 pages: 1,768 names, the same count as the lists' own numbering.
 - These three have text inside, so a free reader on our own computer can do them too. It gave the same name as Document AI on 1,767 of 1,768 rows.
 - 30 more lists, read for free on our own computer. With the first three, that is 173,485 names from 30 companies, counting each name once per list.
 - 13 of the 30 number their rows. In 12 of them we read every number. ITC's saved copy has 49 gaps in 34,001.
-- 1,307 random names from all the lists, searched with the words in reverse order: all 1,307 found.
-- One search across every list takes about 30 ms, before Prism checks the names that only look alike. In a trial with 20 lakh names it took under 0.3 seconds.
+- 543 more lists, read on 25 December by a reader that works out the layout itself. In all: 12,58,748 entries from 567 companies, about 8.9 lakh different names. An entry is one name on one list.
+- Of 685 files downloaded, 558 passed the reader's own checks. The rest were left out: no names found (67), names that looked wrong (44), scans (14) or damaged files (2). Of the 558, 15 more were left out because the website serves several companies and the list did not say whose it was.
+- 3,691 random names from 464 of those PDFs, checked against the page the app gives: 3,690 were on it. This does not count names the reader may have missed.
+- On the first 33 lists, 1,307 random names searched with the words in reverse order: all 1,307 found.
+- One search across every list takes about 0.13 seconds (0.9 at worst in 60 tries), before Prism checks the names that only look alike. The app needs about 500 MB of memory.
 - TCS published the same dividend in 2011 and again in 2012. Of 21,347 accounts on the first list, 19,300 were still there a year later. The app uses this to say when a name stayed on the list and when it dropped off.
 
 The names are not in this repository. Read a list yourself with:
@@ -61,6 +64,8 @@ python tools/read-big-lists.py <folder>
 ```
 
 Pages with text inside are read on your computer for free. If some pages are scans, the tool says how many and what Document AI would cost, and reads them only if you add `--paid`. PyMuPDF is used only by these tools, not by the app, and has its own licence (AGPL).
+
+For hundreds of files at once, `tools/auto_lists.py` finds the name columns by itself and leaves out lists that fail its checks. `tools/pack-lists.py` then packs every list into `data/pack/`: one small file of lists and one compressed file of names, 9 MB in all.
 
 Only names and page numbers are kept, in `data/`, which git ignores. Addresses, amounts and folio numbers are dropped. Results link to the company's own PDF.
 
@@ -85,7 +90,7 @@ There is nothing to install. `npm test` runs the free checks. `npm run test:voic
 
 ## Limits today
 
-- Search covers only the lists we have read, from 30 of more than 1,600 companies. No match does not mean there is nothing.
+- Search covers only the lists we have read, from 567 companies. Many large ones, such as Reliance, L&T and Hindustan Unilever, are still missing. No match does not mean there is nothing.
 - Some lists are old. ITC's is for 2015-16, TCS's are from 2011 and 2012, and Bajaj's are from 2012 and 2016. That money has probably moved to the IEPF since, and the app says so.
 - People share names. A match is a lead to check, not proof.
 - The value estimate only covers ITC certificates from 2006 on, using NSE figures typed in on 24 December 2026.
