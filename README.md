@@ -43,7 +43,7 @@ Checked on 24 December 2026:
 - 30 more lists, read for free on our own computer. With the first three, that is 173,485 names from 30 companies, counting each name once per list.
 - 13 of the 30 number their rows. In 12 of them we read every number. ITC's saved copy has 49 gaps in 34,001.
 - 1,307 random names from all the lists, searched with the words in reverse order: all 1,307 found.
-- One search across every list takes about a quarter of a second, before Prism checks the names that only look alike.
+- One search across every list takes about 30 ms, before Prism checks the names that only look alike. In a trial with 20 lakh names it took under 0.3 seconds.
 - TCS published the same dividend in 2011 and again in 2012. Of 21,347 accounts on the first list, 19,300 were still there a year later. The app uses this to say when a name stayed on the list and when it dropped off.
 
 The names are not in this repository. Read a list yourself with:

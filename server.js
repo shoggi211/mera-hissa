@@ -13,11 +13,11 @@ const { SarvamError } = await import('./lib/sarvam.js');
 const { compare } = await import('./lib/names.js');
 const { plain } = await import('./public/names.js');
 const { hearCertificate } = await import('./lib/certificate.js');
-const { loadLists, search } = await import('./lib/lists.js');
+const { loadLists, search, warm } = await import('./lib/lists.js');
 const { known, adviceText, adviceAudio, nameAudio } = await import('./lib/voice.js');
 
 const PUBLIC = join(HERE, 'public');
-const LISTS = loadLists(process.env.LISTS_DIR || join(HERE, 'data'));
+const LISTS = warm(loadLists(process.env.LISTS_DIR || join(HERE, 'data')));
 const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.json': 'application/json' };
 const HEADERS = {
   'X-Content-Type-Options': 'nosniff',
