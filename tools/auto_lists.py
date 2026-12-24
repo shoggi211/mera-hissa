@@ -455,7 +455,7 @@ if __name__ == '__main__':
     with open(f'{out}/_report{part}.jsonl', 'w', encoding='utf-8') as rep:
         def write(m): rep.write(json.dumps(m) + '\n'); rep.flush()
         try:
-            with ProcessPoolExecutor(9, initializer=known, initargs=('data',)) as p:
+            with ProcessPoolExecutor(int(os.environ.get('READERS', 9)), initializer=known, initargs=('data',)) as p:
                 for m in p.map(one, left[:]): write(m); left.pop(0)
         except BrokenProcessPool: # one file crashed its worker: give each of the rest a process of its own
             def alone(job):

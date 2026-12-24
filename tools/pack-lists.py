@@ -20,10 +20,10 @@ CAPS = set('ICICI IDFC IFCI RACL IDBI ITDC CEAT GOCL KDDL NACL NESCO HOEC TAAL'.
 WHOSE = {'pidilite.com': 'Pidilite Industries Limited', 'hbportfolio.com': 'HB Portfolio', 'mukand.com': 'Mukand', 'religare.com': 'Religare Enterprises', 'indiabulls.com': 'Indiabulls'}
 
 # on shared websites, a registration number or short name in the link says it as clearly
-IN_LINK = [('/RHL_', 'Rane Holdings Limited'), ('BHIL', 'Bajaj Holdings & Investment Limited'), ('DSIL|Statment-of-unpaid', 'Dwarikesh Sugar Industries Limited'), ('TexRail', 'Texmaco Rail & Engineering Limited'), ('INVST_REPORT_21072025_422', 'Gallantt Ispat Limited'), ('L27104MH1973PLC016350|-KSL\\.pdf', 'KALYANI STEELS LTD'), ('IEPF-2_ITDC_', 'INDIA TOURISM DEVELOPMENT CORPORATION LIMITED'), ('HARIYANA(%20| )SHIP', 'HARIYANA SHIP-BREAKERS LIMITED'), ('/PPPL-List', 'PUDUMJEE PAPER PRODUCTS LIMITED')]
+IN_LINK = [('itdc\\.co\\.in/.*IEPF-2', 'INDIA TOURISM DEVELOPMENT CORPORATION LIMITED'), ('/RHL_', 'Rane Holdings Limited'), ('BHIL', 'Bajaj Holdings & Investment Limited'), ('DSIL|Statment-of-unpaid', 'Dwarikesh Sugar Industries Limited'), ('TexRail', 'Texmaco Rail & Engineering Limited'), ('INVST_REPORT_21072025_422', 'Gallantt Ispat Limited'), ('L27104MH1973PLC016350|-KSL\\.pdf', 'KALYANI STEELS LTD'), ('IEPF-2_ITDC_', 'INDIA TOURISM DEVELOPMENT CORPORATION LIMITED'), ('HARIYANA(%20| )SHIP', 'HARIYANA SHIP-BREAKERS LIMITED'), ('/PPPL-List', 'PUDUMJEE PAPER PRODUCTS LIMITED')]
 
 # A list that prints the company's registration number needs no guessing.
-BY_CIN = {'L35999TN1936PLC002202': 'Rane Holdings Limited', 'L45202PB2006PLC029968': 'Nahar Capital and Financial Services Limited', 'L36100MH2010PLC292722': 'Borosil Limited',
+BY_CIN = {'L51109WB1998PLC087076': 'McLeod Russel India Limited', 'L65993TN2004PLC052856': 'Rane (Madras) Limited', 'L35999TN1936PLC002202': 'Rane Holdings Limited', 'L45202PB2006PLC029968': 'Nahar Capital and Financial Services Limited', 'L36100MH2010PLC292722': 'Borosil Limited',
           'L17118RJ1984PLC003173': 'Sangam (India) Limited', 'L99999MH1863PLC000002': 'Bombay Burmah Trading Corporation Limited', 'L72200PN1988PLC068972': 'Indo Count Industries Limited',
           'L21098PN2015PLC153717': 'Pudumjee Paper Products Limited', 'L27104MH1973PLC016350': 'Kalyani Steels Ltd', 'L15420PN1933PLC133303': 'Tilaknagar Industries Limited'}
 KEPT = 'data/archive-work/lists-read.json'
@@ -49,6 +49,8 @@ HOME = re.compile(r'\b(vill|village|plot|flat|c\Wo|r\Wo|h\.? ?no|house no|room n
 def tidy(n):
     """Takes off what the list printed around a name: a row or share number, a bank account, a zero typed for the letter O. None when it is no name."""
     if HEADING.search(n): return None
+    w = n.split()
+    if sum(x == y for x, y in zip(w, w[1:])) > 1: n = ' '.join(x for i, x in enumerate(w) if not i or x != w[i - 1]) # bold print made by printing every word twice
     at = not re.search(r'co-?op|housing|society ltd', n, re.I) and HOME.search(n)
     if at and len(n[:at.start()].split()) > 1: # an address ran into the name; the app never shows addresses
         n = n[:at.start()].strip(' ,-')
@@ -115,7 +117,7 @@ def owner(site_companies, text):
     return hit[-1] if hit and all(key(h) <= key(hit[-1]) for h in hit) else None
 
 
-def years_in(t): return [y for y in (int(a) for a in re.findall(r'(?<!\d)(20[012]\d)(?!\d)', t)) if 2005 <= y <= 2026]
+def years_in(t): return [y for y in (int(a) for a in re.findall(r'(?<!\d)(?:[0-3]\d[01]\d)?(20[012]\d)(?!\d)', t)) if 2005 <= y <= 2026]
 
 
 def year_of(r, label, text):
@@ -140,9 +142,11 @@ def main(auto, index, folder):
         with open(f, encoding='utf-8') as h: l = json.load(h)
         i = len(lists); lists.append({k: l[k] for k in ('id', 'company', 'title', 'source', 'year', 'unit', 'trail', 'years') if k in l}); lists[i].setdefault('year', max(years_in(l['title']), default=0))
         for n in l['names']: names[n['n']].append((i, n['p'], n.get('t')))
+    clean = {}
     def put(found, i):
-        for n, p in found:
-            n = tidy(n)
+        for raw, p in found:
+            if raw not in clean: clean[raw] = tidy(raw)
+            n = clean[raw]
             if n and (not names[n] or names[n][-1][0] != i): names[n].append((i, p, None))
     left, same = [], {re.sub(r'\W|limited$', '', l['company'].lower()): l['company'] for l in lists}
     here = {os.path.basename(f)[:-5] for f in glob.glob(auto + '/*.json')}
