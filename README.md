@@ -86,7 +86,7 @@ There is nothing to install. `npm test` runs the free checks. `npm run test:voic
 
 ## Put it online
 
-The phone microphone only works over https, so voice needs a real host. The `Dockerfile` needs no packages. Give it 1 GB of memory, set `SARVAM_API_KEY` as a secret on the host, and build it on a computer that has the lists in `data/`. `.dockerignore` lets in only the app and the packed lists: no keys, notes or original files. We have run the app from exactly those files, but have not built the image yet.
+The phone microphone only works over https, so voice needs a real host. The `Dockerfile` needs no packages. Give it 1 GB of memory, set `SARVAM_API_KEY` as a secret on the host, set `CLIENT_IP_HEADER` to the header where the host puts the visitor's address (so the limit per visitor works), and build it on a computer that has the lists in `data/`. `.dockerignore` lets in only the app and the packed lists: no keys, notes or original files. We have run the app from exactly those files, but have not built the image yet. `fly.toml` has the settings for Fly.io.
 
 ## Privacy
 

@@ -39,7 +39,8 @@ function spend(req) {
   const now = Date.now(), today = new Date(now).toISOString().slice(0, 10);
   if (today !== day) { day = today; total = 0; }
   if (seen.size > 5000) for (const [k, v] of seen) if (v.until < now) seen.delete(k);
-  const who = (process.env.TRUST_PROXY && req.headers['x-forwarded-for']?.split(',').at(-1).trim()) || req.socket.remoteAddress;
+  // On a host, every visit arrives from the host's own proxy. CLIENT_IP_HEADER names the header where that proxy puts the real address.
+  const who = (process.env.CLIENT_IP_HEADER && req.headers[process.env.CLIENT_IP_HEADER.toLowerCase()]) || req.socket.remoteAddress;
   let v = seen.get(who);
   if (!v || v.until < now) seen.set(who, v = { n: 0, until: now + 600_000 });
   if (++v.n > PER_VISITOR || ++total > PER_DAY) throw new Refused(429, 'too_many');
