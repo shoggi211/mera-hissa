@@ -6,7 +6,7 @@
   "type": "module",
   "engines": { "node": ">=20.12" },
   "scripts": {
-    "start": "node server.js",
+    "start": "node --max-semi-space-size=4 --max-old-space-size=200 server.js",
     "test": "node --test test/unit.test.js",
     "test:names": "node test/names-live.js",
     "test:voice": "node test/voice-live.js"

@@ -48,7 +48,7 @@ Checked on 24 and 25 December 2026:
 - Looking at pictures of the pages found faults that counting could not: words chopped off names, doubled letters dropped (POJA for POOJA), and two neighbours read as one row. The first two are fixed and those lists were read again, except one file that could not be fetched again. The three lists where that happened often are left out.
 - Random names checked against the page the app gives: 32,977 of 32,989 were on it, from 4,772 PDFs. For 31 long PDFs added later, 248 of 248 were. This does not count names the reader may have missed.
 - On the first 33 lists, 1,307 random names searched with the words in reverse order: all 1,307 found.
-- One search across every list takes about 0.08 seconds (0.24 at worst in 80 tries; a lone surname such as Shah takes about a second), before Prism checks the names that only look alike. The app starts in about 7 seconds and needs about 600 MB of memory.
+- One search across every list takes about 0.08 seconds (0.24 at worst in 80 tries), before Prism checks the names that only look alike. The app starts in about 7 seconds and needs about 300 MB of memory.
 - TCS published the same dividend in 2011 and again in 2012. Of 21,347 accounts on the first list, 19,300 were still there a year later. The app uses this to say when a name stayed on the list and when it dropped off.
 
 The names are not in this repository. Read a list yourself with:
@@ -86,7 +86,7 @@ There is nothing to install. `npm test` runs the free checks. `npm run test:voic
 
 ## Put it online
 
-The phone microphone only works over https, so voice needs a real host. The `Dockerfile` needs no packages. Give it 1 GB of memory, set `SARVAM_API_KEY` as a secret on the host, set `CLIENT_IP_HEADER` to the header where the host puts the visitor's address (so the limit per visitor works), and build it on a computer that has the lists in `data/`. `.dockerignore` lets in only the app and the packed lists: no keys, notes or original files. We have run the app from exactly those files, but have not built the image yet. `fly.toml` has the settings for Fly.io.
+The phone microphone only works over https, so voice needs a real host. The `Dockerfile` needs no packages. Give it 512 MB of memory or more, set `SARVAM_API_KEY` as a secret on the host, set `CLIENT_IP_HEADER` to the header where the host puts the visitor's address (so the limit per visitor works), and build it on a computer that has the lists in `data/`. `.dockerignore` lets in only the app and the packed lists: no keys, notes or original files. We have run the app from exactly those files, but have not built the image yet. `railway.json` has the settings for Railway, where the header is `x-real-ip`.
 
 ## Privacy
 

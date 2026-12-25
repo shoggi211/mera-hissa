@@ -1,4 +1,4 @@
-# Mera Hissa needs about 550 MB of memory, so give it 1 GB. No packages to install.
+# Mera Hissa needs about 300 MB of memory, so a 512 MB host is enough. No packages to install.
 FROM node:22-slim
 WORKDIR /app
 ENV NODE_ENV=production HOST=0.0.0.0 PORT=8080
@@ -9,4 +9,5 @@ COPY public public
 COPY data data
 USER node
 EXPOSE 8080
-CMD ["node", "server.js"]
+# Without these limits Node keeps start-up leftovers around and uses twice the memory.
+CMD ["node", "--max-semi-space-size=4", "--max-old-space-size=200", "server.js"]
