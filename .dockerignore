@@ -1,0 +1,10 @@
+# Only what the app needs goes to the host: never keys, notes, working files or the original lists.
+*
+!package.json
+!server.js
+!lib
+!public
+!data
+data/*
+!data/*.json
+!data/pack

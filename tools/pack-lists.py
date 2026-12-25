@@ -17,7 +17,7 @@ SMALL = {'and', 'of', 'the', 'for'}
 WORDS = set('SUN ION JAY RAJ NEW OIL TEA GAS RAM OM LUX CAN AIR ALL SKY MAN SEA SAT JAI SRI AGE BIG INK TIP ACE ONE RED TOP KAY LEE RAY THE SAI ZEN ALU'.split())
 CAPS = set('ICICI IDFC IFCI RACL IDBI ITDC CEAT GOCL KDDL NACL NESCO HOEC TAAL'.split())
 # websites shared by several companies, where the link or the heading settles whose list it is
-WHOSE = {'pidilite.com': 'Pidilite Industries Limited', 'hbportfolio.com': 'HB Portfolio', 'mukand.com': 'Mukand', 'religare.com': 'Religare Enterprises', 'indiabulls.com': 'Indiabulls'}
+WHOSE = {'tataconsumer.com': 'Tata Consumer Products', 'pidilite.com': 'Pidilite Industries Limited', 'hbportfolio.com': 'HB Portfolio', 'mukand.com': 'Mukand', 'religare.com': 'Religare Enterprises', 'indiabulls.com': 'Indiabulls'}
 
 # on shared websites, a registration number or short name in the link says it as clearly
 IN_LINK = [('itdc\\.co\\.in/.*IEPF-2', 'INDIA TOURISM DEVELOPMENT CORPORATION LIMITED'), ('/RHL_', 'Rane Holdings Limited'), ('BHIL', 'Bajaj Holdings & Investment Limited'), ('DSIL|Statment-of-unpaid', 'Dwarikesh Sugar Industries Limited'), ('TexRail', 'Texmaco Rail & Engineering Limited'), ('INVST_REPORT_21072025_422', 'Gallantt Ispat Limited'), ('L27104MH1973PLC016350|-KSL\\.pdf', 'KALYANI STEELS LTD'), ('IEPF-2_ITDC_', 'INDIA TOURISM DEVELOPMENT CORPORATION LIMITED'), ('HARIYANA(%20| )SHIP', 'HARIYANA SHIP-BREAKERS LIMITED'), ('/PPPL-List', 'PUDUMJEE PAPER PRODUCTS LIMITED')]

@@ -355,8 +355,7 @@ def read_pdf(data, limit=150):
     for pages in loose.values():
         k = max(1, len(pages) // 10); c = layout(pages[::k][:12], owner)
         if not c: how.add('loose: no name column'); continue
-        o = pymupdf.open(); 
-        for i, _ in pages: o.insert_pdf(d, from_page=i - 1, to_page=i - 1, links=False, annots=False)
+        o = pymupdf.open(stream=data, filetype='pdf'); o.select([i - 1 for i, _ in pages]) # picked in place: copying pages one by one copies their fonts each time
         n = [i for i, _ in pages]
         out += [(n[j - 1], s) for j, s in big.pdf_rows(o.tobytes(), {**c, 'words': unscramble})]; how.add(c['mode'] + (' clipped' if c['clipped'] else ''))
     return sorted(out, key=lambda x: x[0]), '+'.join(sorted(how)), len(d), scans

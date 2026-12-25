@@ -88,7 +88,7 @@ const first=s=>words(s)[0]||'';
 
 const IEPF='https://www.mca.gov.in/content/mca/global/en/mca/iepf-related-services/search-unclaimed-unpaid-amount-shares.html';
 const OLD=y=>y&&y<=new Date().getFullYear()-7; // unpaid dividends move to the government fund after seven years
-const about=h=>h.left?`It was on the ${h.left[0]} list but not the ${h.left[1]} one, so it may have been claimed. Ask the company.`:(h.both?`It was on both the ${h.both[0]} and ${h.both[1]} lists. `:'')+(OLD(h.year)?'This is an old list. If the money was never claimed, it has probably moved to the government fund. Ask the company to check.':'');
+const about=h=>h.left?`It was on the ${h.left[0]} list but not the ${h.left[1]} one, so it may have been claimed. Ask the company.`:(h.both?`It was on both the ${h.both[0]} and ${h.both[1]} lists. `:'')+(/^Dividend money moved/.test(h.title)?'This money has already moved to the government fund. Ask the company how to claim it back.':OLD(h.year)?'This is an old list. If the money was never claimed, it has probably moved to the government fund. Ask the company to check.':'');
 const isPdf=u=>/\.pdf$/i.test(u);
 const MATCH={same:'Same name',spelling:'Similar spelling',short:'Shorter or longer form'};
 const nice=n=>n===n.toUpperCase()?n.toLowerCase().replace(/(^|[\s.'-])(\p{L})/gu,(m,a,b)=>a+b.toUpperCase()):n; // lists are printed in capitals

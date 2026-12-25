@@ -42,12 +42,13 @@ Checked on 24 and 25 December 2026:
 - These three have text inside, so a free reader on our own computer can do them too. It gave the same name as Document AI on 1,767 of 1,768 rows.
 - 30 more lists, read for free on our own computer. With the first three, that is 173,485 names from 30 companies, counting each name once per list.
 - 13 of the 30 number their rows. In 12 of them we read every number. ITC's saved copy has 49 gaps in 34,001.
-- Thousands more, read on 25 December by a reader that works out the layout itself, including lists from NTPC, ONGC, HPCL, GAIL, Titan, ACC, Britannia and Petronet LNG. In all: 5,397 lists with 1,22,85,172 entries, from 670 companies. The app keeps each name's newest place per company and kind of list, which leaves 46,44,480 entries and 23,80,658 different names.
-- That took about 6,800 downloaded files (9.4 GB). The rest were left out: no names found, names that looked wrong, scans or damaged files, employee fund lists, and lists where a shared website did not say which company they belong to.
+- Thousands more, read on 25 December by a reader that works out the layout itself, including lists from NTPC, ONGC, HPCL, GAIL, Titan, ACC, Britannia and Petronet LNG. In all: 5,547 lists with 1,28,68,232 entries, from 674 companies. The app keeps each name's newest place per company and kind of list, which leaves 47,25,861 entries and 24,04,711 different names.
+- That took about 6,800 downloaded files (9.4 GB). The rest were left out: no names found, names that looked wrong, damaged or password-protected files, employee fund lists, and lists where a shared website did not say which company they belong to.
+- 113 of these lists are scans, about 47,000 names. An AI model (not Sarvam's) read the pictures of the pages, and we compared its text with the free text reader in Windows. 257 words were corrected by one letter where the same word was already known from other lists. One very blurry list was read twice, and only the 248 names both readings agreed on were kept. A few one-letter mistakes will remain in the scans.
 - Looking at pictures of the pages found faults that counting could not: words chopped off names, doubled letters dropped (POJA for POOJA), and two neighbours read as one row. The first two are fixed and those lists were read again, except one file that could not be fetched again. The three lists where that happened often are left out.
-- Random names checked against the page the app gives: 32,977 of 32,989 were on it, from 4,772 PDFs. This does not count names the reader may have missed.
+- Random names checked against the page the app gives: 32,977 of 32,989 were on it, from 4,772 PDFs. For 31 long PDFs added later, 248 of 248 were. This does not count names the reader may have missed.
 - On the first 33 lists, 1,307 random names searched with the words in reverse order: all 1,307 found.
-- One search across every list takes about 0.06 seconds (0.63 at worst in 60 tries), before Prism checks the names that only look alike. The app starts in about 7 seconds and needs about 550 MB of memory.
+- One search across every list takes about 0.08 seconds (0.24 at worst in 80 tries; a lone surname such as Shah takes about a second), before Prism checks the names that only look alike. The app starts in about 7 seconds and needs about 600 MB of memory.
 - TCS published the same dividend in 2011 and again in 2012. Of 21,347 accounts on the first list, 19,300 were still there a year later. The app uses this to say when a name stayed on the list and when it dropped off.
 
 The names are not in this repository. Read a list yourself with:
@@ -83,6 +84,10 @@ npm start                 # http://localhost:3000
 
 There is nothing to install. `npm test` runs the free checks. `npm run test:voice` speaks made-up certificates and checks that the app hears them.
 
+## Put it online
+
+The phone microphone only works over https, so voice needs a real host. The `Dockerfile` needs no packages. Give it 1 GB of memory, set `SARVAM_API_KEY` as a secret on the host, and build it on a computer that has the lists in `data/`. `.dockerignore` lets in only the app and the packed lists: no keys, notes or original files. We have run the app from exactly those files, but have not built the image yet.
+
 ## Privacy
 
 - The API key stays on the server.
@@ -91,7 +96,7 @@ There is nothing to install. `npm test` runs the free checks. `npm run test:voic
 
 ## Limits today
 
-- Search covers only the lists we have read, from 670 companies. Some large ones are still missing: Reliance, Infosys and Tata Steel only offer a lookup by account number, and we found no list for L&T or Hindustan Unilever. No match does not mean there is nothing.
+- Search covers only the lists we have read, from 674 companies. Some large ones are still missing: Reliance, Infosys and Tata Steel only offer a lookup by account number, and we found no list for L&T or Hindustan Unilever. No match does not mean there is nothing.
 - A common name can match many lists. Adding the company narrows it down.
 - Some lists are old. ITC's is for 2015-16, TCS's are from 2011 and 2012, and Bajaj's are from 2012 and 2016. That money has probably moved to the IEPF since, and the app says so.
 - People share names. A match is a lead to check, not proof.
