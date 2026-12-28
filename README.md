@@ -4,7 +4,7 @@
 
 <p align="center">
   <a href="https://mera-hissa-production.up.railway.app"><b>Try it</b></a> &nbsp;·&nbsp;
-  <a href="docs/demo.mp4"><b>Watch the demo</b></a> &nbsp;·&nbsp;
+  <a href="https://mera-hissa-production.up.railway.app/demo.mp4"><b>Watch the demo</b></a> &nbsp;·&nbsp;
   <a href="docs/CHECKS.md"><b>What we checked</b></a>
 </p>
 
@@ -13,8 +13,8 @@ Many families in India have old shares and dividends they never claimed. After s
 Mera Hissa (मेरा हिस्सा, "my share") finds the name, works out which match is yours, and gets the claim right before you file it. You can speak to it in your own language, and it never asks for PAN, Aadhaar or bank numbers.
 
 <p align="center">
-  <a href="docs/demo.mp4"><img src="docs/demo.webp" alt="Saying a PIN code in Hindi, and the app picking the one match that fits" width="88%"></a><br>
-  <sub>The people and lists in the demo are made up. <a href="docs/demo.mp4">Watch the whole thing, with sound.</a></sub>
+  <a href="https://mera-hissa-production.up.railway.app/demo.mp4"><img src="docs/demo.webp" alt="Saying a PIN code in Hindi, and the app picking the one match that fits" width="88%"></a><br>
+  <sub>The people and lists in the demo are made up. <a href="https://mera-hissa-production.up.railway.app/demo.mp4">Watch the whole thing, with sound.</a></sub>
 </p>
 
 ## What it does

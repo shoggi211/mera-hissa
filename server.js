@@ -23,7 +23,7 @@ const PUBLIC = join(HERE, 'public');
 const LISTS = warm(loadLists(process.env.LISTS_DIR || join(HERE, 'data')));
 const COMPANIES = [...new Set(LISTS.map(l => l.company))].sort();
 const SOURCES = new Set(LISTS.map(l => l.source));
-const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.json': 'application/json' };
+const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.webp': 'image/webp', '.mp4': 'video/mp4', '.svg': 'image/svg+xml', '.json': 'application/json' };
 const HEADERS = {
   'X-Content-Type-Options': 'nosniff',
   'Referrer-Policy': 'no-referrer',
@@ -151,6 +151,14 @@ export async function handle(req, res) {
   try {
     const file = normalize(join(PUBLIC, decodeURIComponent(path === '/' ? '/index.html' : path)));
     if (!file.startsWith(PUBLIC + sep)) throw 0;
+    if (extname(file) === '.mp4') { // phones ask for a video in pieces, and iPhones won't play it otherwise
+      const film = await readFile(file), [, a, b] = /^bytes=(\d+)-(\d*)$/.exec(req.headers.range || '') || [];
+      const keep = { 'Accept-Ranges': 'bytes', 'Cache-Control': 'public, max-age=3600' };
+      if (a === undefined) return send(200, TYPES['.mp4'], film, keep);
+      const end = Math.min(b ? +b : Infinity, film.length - 1);
+      if (+a > end) return send(416, 'text/plain', '', { 'Content-Range': `bytes */${film.length}` });
+      return send(206, TYPES['.mp4'], film.subarray(+a, end + 1), { ...keep, 'Content-Range': `bytes ${a}-${end}/${film.length}` });
+    }
     return send(200, TYPES[extname(file)] || 'application/octet-stream', await readFile(file), { 'Cache-Control': extname(file) === '.webp' ? 'public, max-age=86400' : 'no-cache' });
   } catch { return send(404, 'text/plain', 'Not found'); }
 }
