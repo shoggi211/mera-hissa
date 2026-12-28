@@ -13,6 +13,7 @@ const fake = createServer(async (req, res) => {
   const out = (o, s = 200) => { res.writeHead(s, { 'Content-Type': 'application/json' }); res.end(JSON.stringify(o)); };
   if (broken) { broken--; return out({ error: { code: 'model_overloaded', message: 'Sunita Sharma' } }, 503); }
   if (req.url === '/speech-to-text') return out({ transcript: 'Sunita Sharma, ITC, fifty shares, 2007', language_code: 'en-IN' });
+  if (req.url === '/v2/chat/completions' && b.includes('"name":"about"')) return out({ choices: [{ message: { content: '{"age":"045","tax":"no","land":"yes","baby":"unknown","daughter":"unknown","college":"unknown"}' } }] });
   if (req.url === '/v2/chat/completions') return out({ choices: [{ message: { content: '{"name":"Sunita Sharma","company":"ITC","shares":"50","year":"2007"}' } }] });
   if (req.url === '/v2/systemone') return out({ answers: { difference: { choice: prism.kind, probabilities: { [prism.kind]: prism.p } } }, usage: { input_tokens: 9 } });
   if (req.url === '/translate') return out({ translated_text: 'अनुवाद' });
@@ -32,7 +33,7 @@ before(async () => {
   process.env.LISTS_DIR = dir;
   process.env.SARVAM_BASE_URL = await listen(fake);
   process.env.SARVAM_API_KEY = 'test-key';
-  process.env.CALLS_PER_VISITOR = '40';
+  process.env.CALLS_PER_VISITOR = '60';
   app = createServer((await import('../server.js')).handle); url = await listen(app);
 });
 after(() => { app.close(); fake.close(); });
@@ -63,9 +64,50 @@ test('certificate: impossible numbers and fillers become empty lines', async () 
   assert.deepEqual(tidy({ name: '...', company: ' ITC ', shares: 'fifty', year: '3007' }), { name: '', company: 'ITC', shares: '', year: '' });
   assert.equal(tidy({ shares: '1,250', year: '1994' }).shares, '1250');
 });
-test('advice: translated once, then reused', async () => {
-  for (let i = 0; i < 3; i++) assert.equal((await (await post('advice', { kind: 'surname', lang: 'hi-IN' })).json()).text, 'अनुवाद');
-  assert.equal(asked.filter(a => a.path === '/translate').length, 1);
+test('advice: every text is ready in every language, matches its English, and needs no call', async () => {
+  const { TEXTS, adviceText } = await import('../lib/voice.js'), { LANGS } = await import('../public/advice.js'), n = asked.length;
+  for (const k of Object.keys(TEXTS)) for (const l of Object.keys(LANGS)) assert.notEqual(await adviceText(k, l), 'अनुवाद', `${k} ${l}: run tools/translate-texts.mjs`);
+  assert.equal(asked.length, n);
+  const { texts } = await (await post('advice', { kinds: ['s.kisan', 'f.edli'], lang: 'hi-IN' })).json();
+  assert.deepEqual(Object.keys(texts), ['s.kisan', 'f.edli']); assert.match(texts['s.kisan'], /6,?000/);
+  assert.equal((await post('advice', { kinds: ['s.kisan', 's.toString'], lang: 'hi-IN' })).status, 400);
+});
+test('late payment: days allowed, days late, and dates that make no sense', async () => {
+  const { late, PAYMENTS } = await import('../public/money.js'), now = '2026-12-28';
+  const f = (...a) => { const r = late(...a, now); return r && [r.days, r.amount, r.by, r.open]; };
+  assert.deepEqual(f('upi', '2026-12-01', '2026-12-14'), [12, 1200, '2026-12-02', false]);
+  assert.deepEqual(f('upi', '2026-12-01', '2026-12-02'), [0, 0, '2026-12-02', false]);
+  assert.deepEqual(f('atm', '2026-12-01', '2026-12-07'), [1, 100, '2026-12-06', false]);
+  assert.deepEqual(f('shop', '2026-12-20', ''), [3, 300, '2026-12-25', true]);
+  assert.deepEqual(f('card', '2024-02-27', '2024-03-04'), [1, 100, '2024-03-03', false]);
+  assert.equal(late('upi', '2026-12-29', '', now).wrong, 'future'); assert.equal(late('upi', '2026-12-10', '2026-12-01', now).wrong, 'order');
+  assert.equal(late('upi', '2019-10-14', '', now).wrong, 'old'); assert.equal(late('upi', '2026-02-30', '', now), null); assert.equal(late('cheque', '2026-12-01', '', now), null);
+  assert.deepEqual(Object.values(PAYMENTS).map(p => p[1]), [1, 5, 5, 5, 1, 1]);
+});
+test('after a death: what each answer opens, and "not sure" still shows it', async () => {
+  const { afterDeath, FAMILY } = await import('../public/money.js'), no = { accident: 'no', job: 'no', cut436: 'no', cut20: '', jandhan: 'no' };
+  assert.deepEqual(afterDeath(no), []);
+  assert.deepEqual(afterDeath({ ...no, job: 'unsure', cut436: 'yes', jandhan: 'yes' }).sort(), ['edli', 'jjby', 'pf']);
+  assert.deepEqual(afterDeath({ accident: 'yes', job: 'yes', cut436: 'yes', cut20: 'unsure', jandhan: 'yes' }).sort(), Object.keys(FAMILY).sort());
+});
+test('schemes: age limits, income tax and what the person ticked', async () => {
+  const { schemesFor: f } = await import('../public/money.js'), at = (age, x = {}) => f({ age: String(age), tax: 'no', ...x });
+  assert.deepEqual(at(17), []); assert.deepEqual(at(18), ['apy', 'jjby', 'sby']); assert.deepEqual(at(41), ['jjby', 'sby']); assert.deepEqual(at(51), ['sby']);
+  assert.deepEqual(at(70), ['vandana', 'sby']); assert.deepEqual(at(71), ['vandana']);
+  assert.deepEqual(at(30, { tax: 'yes', land: true }), ['jjby', 'sby']); assert.equal(at(45, { land: true })[0], 'kisan');
+  assert.deepEqual(at(28, { baby: true, daughter: true, college: true }), ['mmvy', 'csss', 'ssy', 'apy', 'jjby', 'sby']);
+  assert.equal(f({ age: '', tax: 'no' }), null); assert.equal(f({ age: '40', tax: '' }), null); assert.equal(f({ age: '400', tax: 'no' }), null);
+});
+test('places: every link is https, and a date that has passed says so', async () => {
+  const { PLACES, SCHEMES, FAMILY, dateNote } = await import('../public/money.js');
+  for (const x of [...PLACES, ...Object.values(SCHEMES), ...Object.values(FAMILY)]) assert.match([].concat(x.link).at(-1), /^https:\/\//);
+  const sahara = PLACES.find(p => p.until); assert.match(dateNote(sahara, sahara.until), /until 31 December 2027/); assert.match(dateNote(sahara, '2028-01-01'), /has passed/);
+});
+test('about you: sound becomes answers, and anything unsaid stays empty', async () => {
+  const r = await (await post('about', Buffer.alloc(4000), 'audio/webm')).json();
+  assert.deepEqual(r.fields, { age: '45', tax: 'no', land: 'yes', baby: '', daughter: '', college: '' });
+  const { tidyAbout } = await import('../lib/about.js');
+  assert.deepEqual(tidyAbout({ age: 'forty', tax: 'maybe', land: true }), { age: '', tax: '', land: '', baby: '', daughter: '', college: '' }); assert.equal(tidyAbout({ age: '300' }).age, '');
 });
 test('speech: only fixed advice or a short name can be spoken', async () => {
   assert.equal((await post('speak', { name: 'Sunita Sharma' })).headers.get('content-type'), 'audio/mpeg');
@@ -99,7 +141,8 @@ test('search: exact names are free and newest first, and two years of one list s
   const n = asked.length, r = await (await post('search', { name: 'Meera Pillai' })).json();
   assert.equal(asked.length, n);
   assert.deepEqual(r.results.map(x => [x.year, x.unit, x.both, x.left, x.match]), [[2012, 'row', [2011, 2012], undefined, 'same'], [2011, undefined, undefined, [2011, 2012], 'same']]);
-  assert.deepEqual(r.companies.sort(), ['Example Mills', 'Made-up Industries']);
+  assert.equal(r.companies, 2); assert.equal(r.read, undefined);
+  assert.deepEqual((await (await post('search', { name: 'Nobody Atall' })).json()).read, ['Example Mills', 'Made-up Industries']);
   const { search } = await import('../lib/lists.js');
   const lists = Array.from({ length: 30 }, (_, i) => ({ year: 2000 + i, names: [{ n: 'MEERA PILLAI', p: 1 }] }));
   const many = await search(lists, 'Meera Pillai'); assert.equal(many.results.length, 20); assert.equal(many.more, true); assert.equal(many.results[0].list, 29); assert.equal(asked.length, n);
@@ -115,7 +158,7 @@ test('server: bad requests, private files and the key stay out of reach', async 
   assert.doesNotMatch(await (await fetch(url + '/app.js')).text(), /test-key|api-subscription-key/);
 });
 test('limits: one visitor cannot use up the credit', async () => {
-  let last; for (let i = 0; i < 45; i++) last = await post('names', { names: ['A', 'A'] });
+  let last; for (let i = 0; i < 65; i++) last = await post('names', { names: ['A', 'A'] });
   assert.equal(last.status, 429);
 });
 
@@ -126,7 +169,7 @@ test('lists: the packed files load, with places, years and stayed marks intact',
   try {
     mkdirSync(`${dir}/pack`);
     writeFileSync(`${dir}/pack/lists.json`, JSON.stringify([{ id: 'a', company: 'A', title: 'Unpaid dividend list, 2024' }, { id: 'b', company: 'B', title: 'Old list', year: 2011 }]));
-    writeFileSync(`${dir}/pack/names.txt.gz`, gzipSync('ASHA RAO\t0:3 1:7:1\nN. IYER\t1:0'));
+    writeFileSync(`${dir}/pack/names.txt.gz`, gzipSync('ASHA RAO\t0:3 1:7:1\nN. IYER\t1:0\n'));
     const [a, b] = loadLists(dir);
     assert.deepEqual([a.year, a.names, b.year, b.names], [2024, [{ n: 'ASHA RAO', p: 3 }], 2011, [{ n: 'ASHA RAO', p: 7, t: 1 }, { n: 'N. IYER', p: 0 }]]);
   } finally { rmSync(dir, { recursive: true }); }
