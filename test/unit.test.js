@@ -72,6 +72,15 @@ test('advice: every text is ready in every language, matches its English, and ne
   assert.deepEqual(Object.keys(texts), ['s.kisan', 'f.edli']); assert.match(texts['s.kisan'], /6,?000/);
   assert.equal((await post('advice', { kinds: ['s.kisan', 's.toString'], lang: 'hi-IN' })).status, 400);
 });
+test('language: a sentence can switch it, a bare name, town or unknown language cannot', async () => {
+  const { spokeIn } = await import('../public/advice.js');
+  assert.equal(spokeIn('hi-IN', 'Mera naam Sunita Sharma hai', 'Sunita Sharma'), 'hi-IN');
+  assert.equal(spokeIn('hi-IN', 'Sunita Sharma', 'Sunita Sharma'), '');
+  assert.equal(spokeIn('mr-IN', 'Pune', 'Pune'), '');
+  assert.equal(spokeIn('ta-IN', 'எனக்கு 45 வயசு'), 'ta-IN');
+  for (const l of ['ur-IN', 'constructor', null, undefined]) assert.equal(spokeIn(l, 'one two three four'), '');
+});
+
 test('late payment: days allowed, days late, and dates that make no sense', async () => {
   const { late, PAYMENTS } = await import('../public/money.js'), now = '2026-12-28';
   const f = (...a) => { const r = late(...a, now); return r && [r.days, r.amount, r.by, r.open]; };

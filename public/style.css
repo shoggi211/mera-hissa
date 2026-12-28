@@ -157,6 +157,8 @@ ul.stacks{padding:0}
 .gap p{font-size:16px;line-height:1.4}
 .gap button{min-height:44px;font-weight:600;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px}
 .gap.ok p{color:var(--plum-soft)}
+.gap .acts{display:flex;flex-wrap:wrap;gap:0 22px;align-items:center}.gap .acts .hear{margin:0;text-decoration:none}
+.mic+.langs.pick{margin:4px 0 16px}
 
 /* letter */
 .head{position:relative;min-height:166px;padding-right:46%}.head .art{position:absolute;right:-30px;top:-30px;height:232px;max-width:none}

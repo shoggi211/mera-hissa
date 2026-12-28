@@ -56,6 +56,7 @@ Ordinary code decides, in `public/money.js`. Sarvam's models never decide what s
 - Schemes that people pay into are marked "You pay".
 - Hearing people describe themselves: 8 made-up people in 6 languages, read out by Bulbul. In the last three rounds 144 of 144 answers were right. Earlier rounds found mistakes (a six-year-old son counted as a new baby, for one), which were fixed first, so expect a few on real voices. Run it yourself with `npm run test:about`.
 - The advice is translated once and kept in `lib/translations.json`. A tool checks that the numbers match and that "people" did not become "women" or "men", which happened at first. We then found and fixed five sentences by hand: in Hindi, Tamil and Marathi the money for a second child who is a girl was described wrongly, and two Hindi sentences had bad grammar. People who speak the languages have not checked them yet.
+- The advice follows the language someone speaks. We tried 12 sentences read out by Bulbul in 7 languages, and Saaras named the right language for all 10 full sentences. The other two were a name alone, which changes nothing on purpose. These were computer voices.
 
 ### Solar panels and electric vehicles
 

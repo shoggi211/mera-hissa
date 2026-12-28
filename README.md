@@ -46,7 +46,7 @@ flowchart LR
 | say a name, a PIN code, or something about yourself | **Saaras v4** | writes names in English letters and numbers as digits, so "ekonpannas" is 49 | [`sarvam.js`](lib/sarvam.js) |
 | have said it | **Sarvam 105B** | sorts it into the right boxes, in whatever order you said it | [`certificate.js`](lib/certificate.js) [`clue.js`](lib/clue.js) [`about.js`](lib/about.js) |
 | have two names that don't match | **Prism** | decides how they differ: spelling, short form, new surname, or another person | [`names.js`](lib/names.js) [`lists.js`](lib/lists.js) |
-| want it in your language | **Translate** | puts 22 pieces of advice into 10 Indian languages, each checked so no number changed | [`voice.js`](lib/voice.js) |
+| want it in your language | **Translate** | puts 28 pieces of advice into 10 Indian languages, each checked so no number changed. Speak in Tamil and the advice stays in Tamil, on every screen | [`voice.js`](lib/voice.js) |
 | would rather listen | **Bulbul v4 Flash** | reads the advice aloud in 11 languages, and names back letter by letter | [`voice.js`](lib/voice.js) |
 | *(before the app opens)* | **Document AI** | reads scanned company lists | [`read-list.js`](tools/read-list.js) |
 
@@ -100,6 +100,7 @@ The name lists are not in this repository, because they are lists of real people
 ## Privacy
 
 - We don't save names, recordings, clues or what was said. Errors are logged without them.
+- No cookies, and nothing is stored on the phone. The app remembers your language only while the page is open.
 - What you say, and the names you search or compare, go to Sarvam, which may keep them for a time. A clue you type goes only to our server.
 - Company lists hold addresses. The app opens them only when you ask it to check a match, never shows what's in a row, and deletes them after about 15 minutes.
 - The letter goes to WhatsApp only if you tap the button, and you choose who gets it.
