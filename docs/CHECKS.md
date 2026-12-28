@@ -56,3 +56,12 @@ Ordinary code decides, in `public/money.js`. Sarvam's models never decide what s
 - Schemes that people pay into are marked "You pay".
 - Hearing people describe themselves: 8 made-up people in 6 languages, read out by Bulbul. In the last three rounds 144 of 144 answers were right. Earlier rounds found mistakes (a six-year-old son counted as a new baby, for one), which were fixed first, so expect a few on real voices. Run it yourself with `npm run test:about`.
 - The advice is translated once and kept in `lib/translations.json`. A tool checks that the numbers match and that "people" did not become "women" or "men", which happened at first. People who speak the languages have not checked them yet.
+
+### Solar panels and electric vehicles
+
+Checked on 29 December 2026.
+
+- **Electric vehicles:** the PM E-DRIVE portal says the scheme runs to 31 March 2028 for every group except large (L5) three-wheelers, which closed on 26 December 2025. The caps of ₹5,000 and ₹12,500 come from news reports and guides. Some guides still say scooters lost the subsidy in July 2026, before the scheme was extended in August.
+- **Solar at home:** the amounts come from the Delhi government's solar page and other state pages. Guides give 31 March 2027 as the end date, and we found no extension.
+- **Solar pumps:** guides and news say new applications stopped in March 2026, and approved ones must finish by 31 March 2027. We haven't seen the notice itself.
+- **Home biogas:** the programme's own page covers 2021-22 to 2025-26. A guide says it was extended once, to 30 September 2026.

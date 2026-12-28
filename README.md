@@ -10,31 +10,16 @@
 
 Many families in India have old shares and dividends they never claimed. After seven years the shares move to a government fund, the IEPF, and getting them back is hard: **55% of the claims processed in the four years to March 2026 were rejected**, and 25% in the last six months of that period. ([EAC-PM Working Paper 49/2026](https://eacpm.gov.in/wp-content/uploads/2026/05/Case-study-on-IEPFA.pdf))
 
-Mera Hissa (मेरा हिस्सा, "my share") finds the name, works out which match is yours, and gets the claim right before you file it. You can speak to it in your own language, and it never asks for PAN, Aadhaar or bank numbers.
+Mera Hissa (मेरा हिस्सा, "my share") finds the name, works out which match is yours, and gets the claim right before you file it. **You can talk to it in your own language and it talks back, using five Sarvam models.** It never asks for PAN, Aadhaar or bank numbers.
 
 <p align="center">
   <a href="https://mera-hissa-production.up.railway.app/demo.mp4"><img src="docs/demo.webp" alt="Saying a PIN code in Hindi, and the app picking the one match that fits" width="88%"></a><br>
   <sub>The people and lists in the demo are made up. <a href="https://mera-hissa-production.up.railway.app/demo.mp4">Watch the whole thing, with sound.</a></sub>
 </p>
 
-## What it does
+## Five Sarvam models, one conversation
 
-<table>
-  <tr>
-    <td width="25%"><img src="docs/match.png" alt="One of five matches fits the PIN code"></td>
-    <td width="25%"><img src="docs/names.png" alt="Two papers with different surnames"></td>
-    <td width="25%"><img src="docs/letter.png" alt="The finished letter"></td>
-    <td width="25%"><img src="docs/schemes.png" alt="Government schemes that may fit"></td>
-  </tr>
-  <tr valign="top">
-    <td><b>Finds the right person.</b> Say a name, then one clue, such as an old PIN code. It opens each company's list and tells you which match fits.</td>
-    <td><b>Spots what gets claims rejected.</b> It compares the names on your papers, explains the problem aloud, and lists what's missing.</td>
-    <td><b>Writes the letter.</b> The first letter to the company, ready to copy or send on WhatsApp. You fill in the private parts.</td>
-    <td><b>Looks for other money.</b> Late refunds from banks, cover after a death in the family, and eight government schemes.</td>
-  </tr>
-</table>
-
-## Where Sarvam comes in
+You talk, and it answers. Each model has one job, and anything you'd rather type, you can.
 
 ```mermaid
 flowchart LR
@@ -53,16 +38,33 @@ flowchart LR
   class you,back p
 ```
 
-| Product | Its job here | Code |
-|---|---|---|
-| **Saaras v4** | Hears names in English letters and numbers as digits, so "ekonpannas" is 49 | [`sarvam.js`](lib/sarvam.js) |
-| **Sarvam 105B** | Sorts what was said into a certificate, a clue, or answers about yourself | [`certificate.js`](lib/certificate.js) [`clue.js`](lib/clue.js) [`about.js`](lib/about.js) |
-| **Prism** | Decides how two names differ: spelling, short form, new surname, or another person | [`names.js`](lib/names.js) [`lists.js`](lib/lists.js) |
-| **Translate** | Puts the advice into 10 Indian languages | [`voice.js`](lib/voice.js) |
-| **Bulbul v4 Flash** | Reads advice aloud, and names back letter by letter | [`voice.js`](lib/voice.js) |
-| **Document AI** | Reads scanned lists before they go into the app | [`read-list.js`](tools/read-list.js) |
+| When you | Sarvam | does this | Code |
+|---|---|---|---|
+| say a name, a PIN code, or something about yourself | **Saaras v4** | writes names in English letters and numbers as digits, so "ekonpannas" is 49 | [`sarvam.js`](lib/sarvam.js) |
+| have said it | **Sarvam 105B** | sorts it into the right boxes, in whatever order you said it | [`certificate.js`](lib/certificate.js) [`clue.js`](lib/clue.js) [`about.js`](lib/about.js) |
+| have two names that don't match | **Prism** | decides how they differ: spelling, short form, new surname, or another person | [`names.js`](lib/names.js) [`lists.js`](lib/lists.js) |
+| want it in your language | **Translate** | puts 22 pieces of advice into 10 Indian languages, each checked so no number changed | [`voice.js`](lib/voice.js) |
+| would rather listen | **Bulbul v4 Flash** | reads the advice aloud in 11 languages, and names back letter by letter | [`voice.js`](lib/voice.js) |
+| *(before the app opens)* | **Document AI** | reads scanned company lists | [`read-list.js`](tools/read-list.js) |
 
 The models listen, sort and speak. **Ordinary code decides what anyone is owed.** When Prism is less than 90% sure about two names, the app asks you. Document AI was tried on three real lists; most of the lists in the app were read by our own free reader, and 113 scanned ones by another model.
+
+## What it does
+
+<table>
+  <tr>
+    <td width="25%"><img src="docs/match.png" alt="One of five matches fits the PIN code"></td>
+    <td width="25%"><img src="docs/names.png" alt="Two papers with different surnames"></td>
+    <td width="25%"><img src="docs/letter.png" alt="The finished letter"></td>
+    <td width="25%"><img src="docs/schemes.png" alt="Government schemes that may fit"></td>
+  </tr>
+  <tr valign="top">
+    <td><b>Finds the right person.</b> Say a name, then one clue, such as an old PIN code. It opens each company's list and tells you which match fits.</td>
+    <td><b>Spots what gets claims rejected.</b> It compares the names on your papers, explains the problem aloud, and lists what's missing.</td>
+    <td><b>Writes the letter.</b> The first letter to the company, ready to copy or send on WhatsApp. You fill in the private parts.</td>
+    <td><b>Looks for other money.</b> Late refunds from banks, cover after a death in the family, eight government schemes, and what the government pays towards solar panels and electric scooters.</td>
+  </tr>
+</table>
 
 ## Does it work?
 
@@ -107,6 +109,7 @@ The name lists are not in this repository, because they are lists of real people
 - **Some lists are old.** ITC's is for 2015-16 and TCS's are from 2011 and 2012. That money has probably moved to the IEPF since, and the app says so.
 - **Mutual funds aren't in the search.** On the fund company pages that loaded, we found no list of names to download, so the app links to their own searches.
 - **The value estimate covers only ITC**, for certificates from 2006 on.
+- **Two subsidies are marked closed from news reports.** We haven't seen the official notices for solar pumps and home biogas, so the app says "reported" and links to the official site.
 - **No fluent speaker has checked the translations yet.**
 - This is information, not legal or investment advice. The company and the IEPF Authority decide every claim.
 
