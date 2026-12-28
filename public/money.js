@@ -35,7 +35,7 @@ export const FAMILY = {
   jjby: { title: 'Life insurance from the bank account', sum: '₹2 lakh', link: ['Finance Ministry’s page', 'https://financialservices.gov.in/pmjjby'],
     say: 'This is a government life insurance called P M J J B Y. It pays the nominee for death from any cause, up to age 55. Look in the bank passbook for a yearly cut of 436 rupees, then ask that bank for the claim form.' },
   sby: { title: 'Accident insurance from the bank account', sum: '₹2 lakh', link: ['Finance Ministry’s page', 'https://financialservices.gov.in/pradhan-mantri-suraksha-bima-yojana-pmsby'],
-    say: 'This is a government accident insurance called P M S B Y. It covers people up to age 70. Look in the bank passbook for a yearly cut of 20 rupees, then ask that bank for the claim form.' },
+    say: 'This is a government accident insurance called P M S B Y. It covers men and women up to age 70. Look in the bank passbook for a yearly cut of 20 rupees, then ask that bank for the claim form.' },
   rupay: { title: 'Accident cover on the Jan Dhan card', sum: '₹1 lakh or ₹2 lakh', link: ['The card’s rules, on a bank’s site (PDF)', 'https://jkb.bank.in/sites/default/files/Frequently%20Asked%20Questions%20(FAQs)%20-%20RuPay%20PMJDY%20Insurance%20Program%20for%20FY%202026-27.pdf'], hurry: 'Tell the bank within 90 days of the accident',
     say: 'A Jan Dhan RuPay card carries accident cover if it was used at least once in the 90 days before the accident. Tell the bank within 90 days of the accident, then give the papers within 60 days.' },
 };
@@ -56,19 +56,19 @@ export const SCHEMES = {
   kisan: { title: 'PM-KISAN', sum: '₹6,000 a year', link: 'https://pmkisan.gov.in/',
     say: 'Farming families with farmland in their own name can get 6,000 rupees a year, in three parts. Land bought after 1 February 2019 usually does not count, unless it was inherited. Families of most government staff, of pensioners who get 10,000 rupees or more a month, and of practising doctors, lawyers, engineers and accountants are left out.' },
   vandana: { title: 'Ayushman card for people over 70', sum: 'Hospital care up to ₹5 lakh a year', link: 'https://beneficiary.nha.gov.in/',
-    say: 'Everyone aged 70 or more can get free hospital treatment worth up to 5 lakh rupees a year, whatever their income. Age is taken from the Aadhaar card. Someone who already has C G H S or another government health scheme must choose one. The helpline is 14555.' },
+    say: 'Men and women aged 70 or more can get free hospital treatment worth up to 5 lakh rupees a year, whatever their income. Age is taken from the Aadhaar card. Someone who already has C G H S or another government health scheme must choose one. The helpline is 14555.' },
   mmvy: { title: 'Money for new mothers (PMMVY)', sum: '₹5,000, or ₹6,000 for a second child who is a girl', link: 'https://pmmvy.wcd.gov.in/',
     say: 'A mother can get 5,000 rupees for her first child, and 6,000 rupees for a second child who is a girl. She must fit one of the groups listed, such as a family income under 8 lakh rupees a year or a B P L ration card. Register within 270 days of the birth. An Anganwadi or ASHA worker can fill the form.' },
   csss: { title: 'Scholarship for college (PM-USP)', sum: '₹12,000 a year at first', link: 'https://scholarships.gov.in/',
-    say: 'This is for students in a regular degree course whose Class 12 marks were in the top fifth of their board, and whose family income is up to 4.5 lakh rupees a year. The last date changes each year, so check it on the scholarship portal today.' },
+    say: 'This is for students in a regular degree course whose Class 12 marks were in the top 20 percent of their board, and whose family income is up to 4.5 lakh rupees a year. The last date changes each year, so check it on the scholarship portal today.' },
   ssy: { title: 'Savings account for a daughter (Sukanya Samriddhi)', sum: 'Tax-free interest', pay: 'You save your own money', link: 'https://www.nsiindia.gov.in/InternalPage.aspx?Id_Pk=89',
     say: 'Parents can open this account for a daughter before she turns 10, at a post office or bank. You put in 250 rupees to 1.5 lakh rupees a year. The interest is free of tax. The account runs for 21 years.' },
   apy: { title: 'Atal Pension Yojana', sum: '₹1,000 to ₹5,000 a month from age 60', pay: 'You pay in every month until 60', link: 'https://pfrda.org.in/en/web/pfrda/schemes/atal-pension-yojana-apy',
-    say: 'People aged 18 to 40 with a savings account can join this pension. How much you pay depends on your age and the pension you choose. Anyone who pays income tax, or ever has, cannot join.' },
+    say: 'Men and women aged 18 to 40 with a savings account can join this pension. How much you pay depends on your age and the pension you choose. Anyone who pays income tax, or ever has, cannot join.' },
   jjby: { title: 'Life insurance (PMJJBY)', sum: '₹2 lakh for the family', pay: 'You pay ₹436 a year', link: 'https://financialservices.gov.in/pmjjby',
-    say: 'People aged 18 to 50 with a bank or post office account can join, and stay covered until 55. The family gets 2 lakh rupees if you die of any cause. In the first 30 days only accidents are covered.' },
+    say: 'Men and women aged 18 to 50 with a bank or post office account can join, and stay covered until 55. The family gets 2 lakh rupees if you die of any cause. In the first 30 days only accidents are covered.' },
   sby: { title: 'Accident insurance (PMSBY)', sum: 'Up to ₹2 lakh', pay: 'You pay ₹20 a year', link: 'https://financialservices.gov.in/pradhan-mantri-suraksha-bima-yojana-pmsby',
-    say: 'People aged 18 to 70 with a bank account can join. It pays 2 lakh rupees for death or total disability in an accident, and 1 lakh rupees for partial disability.' },
+    say: 'Men and women aged 18 to 70 with a bank account can join. It pays 2 lakh rupees for death or total disability in an accident, and 1 lakh rupees for partial disability.' },
 };
 /** you: { age, tax: 'yes'|'no', land, baby, daughter, college }. Returns the ones worth checking, free money first. */
 export function schemesFor({ age, tax, land, baby, daughter, college }) {
@@ -87,7 +87,7 @@ export function schemesFor({ age, tax, land, baby, daughter, college }) {
 
 /* ---------- places this app cannot search ---------- */
 export const PLACES = [
-  { title: 'Shares and dividends the fund already holds', say: 'After seven years unclaimed, dividends move to the government’s fund, the IEPF, and the shares can follow. Its search covers every company, but you must make a free account first. Then look for “Search unclaimed amounts” under IEPF services.', link: ['Ministry of Corporate Affairs', 'https://www.mca.gov.in/'] },
+  { title: 'Shares and dividends the fund already holds', say: 'After seven years unclaimed, dividends move to the government’s fund, the IEPF, and the shares can follow. Its search covers many more companies than ours, but you must sign in with a free account first. Then look for “Search unclaimed amounts” under IEPF services.', link: ['Ministry of Corporate Affairs', 'https://www.mca.gov.in/'] },
   { title: 'Old bank accounts', say: 'Money left in a bank for 10 years moves to a fund at the RBI, and the family can still claim it. UDGAM searches many banks at once. It needs a mobile number and one detail, such as a date of birth.', link: ['UDGAM, by the RBI', 'https://udgam.rbi.org.in/'] },
   { title: 'Old PF from past jobs', say: 'EPFO has no public list of names. Sign in with the PF number, or visit the nearest PF office if there isn’t one.', link: ['EPFO', 'https://www.epfo.gov.in/'] },
   { title: 'Old mutual funds', say: 'MITRA finds mutual funds a family forgot about: money left untouched for 10 years. It starts by asking for the investor’s PAN, so have that ready. If it finds something, write to that fund company to claim it.', link: ['MITRA, by MF Central', 'https://app.mfcentral.com/links/mitra'] },
