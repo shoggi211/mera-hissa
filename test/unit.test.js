@@ -201,6 +201,19 @@ test('a clue picks out one person, and only a PIN code can rule someone out', as
   assert.equal(verdict([], true).fit, 'unread');
 });
 
+test('a spoken clue: plain digits need no model, and the surest clue wins', async () => {
+  const { pinIn, pick } = await import('../lib/clue.js');
+  assert.equal(pinIn('PIN code 4 1 1 0 0 1.'), '411001');
+  assert.equal(pinIn('पिन कोड ४११००१'), '411001');
+  assert.equal(pinIn('56 00 34, Bangalore'), '560034');
+  assert.equal(pinIn('5 600 34 or 411001'), ''); // two numbers, so ask the model
+  assert.equal(pinIn('12 MG Road'), '');
+  assert.equal(pick({ pin: '411 001', town: 'Pune', relative: 'Ramesh' }), '411001');
+  assert.equal(pick({ pin: '4110', town: 'Pune', relative: 'Ramesh' }), 'Pune');
+  assert.equal(pick({ pin: '', town: '-', relative: 'Ramesh' }), 'Ramesh');
+  assert.equal(pick(null), '');
+});
+
 test('the row reader finds the right rows in a sheet', async () => {
   const { look } = await import('../lib/check.js'), f = join(dir, 'list.csv');
   writeFileSync(f, 'Name,Address,PIN\nSUNITA SHARMA,1 Lake Road Pune,411001\nSUNITA SHARMA,2 Hill Road Mysore,570001\nANITA RAO,3 Park Road Delhi,110001\nSUNITA SHARMA RAO,4 Fort Road Jaipur,302001\n');

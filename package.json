@@ -10,6 +10,7 @@
     "test": "node --test test/unit.test.js",
     "test:names": "node test/names-live.js",
     "test:voice": "node test/voice-live.js",
-    "test:about": "node test/about-live.js"
+    "test:about": "node test/about-live.js",
+    "test:clue": "node test/clue-live.js"
   }
 }

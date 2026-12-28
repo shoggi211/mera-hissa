@@ -227,3 +227,5 @@ div[role=status]+.fld{margin-top:16px}
 .hit .fit{font-weight:600;margin-top:6px}.hit.f-yes{border-color:var(--green);box-shadow:5px 5px 0 var(--green)}.hit.f-yes .fit{color:var(--green);font:400 23px/1.2 var(--show)}
 .hit.f-yes .act button{color:var(--green)}.act a.faint{font-weight:400;font-size:15.5px}
 .nots>summary{font-size:17px;padding:12px 0;cursor:pointer;text-decoration:underline;text-underline-offset:5px}
+.little .mic{margin-top:4px}.little .mic i{height:74px;margin-left:-6px}.little .mic b{font-size:21px}.little .mic small{margin-top:2px}
+.send{display:flex;align-items:center;justify-content:center;width:100%;margin-top:8px;color:var(--plum);text-decoration:none}

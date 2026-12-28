@@ -13,6 +13,7 @@ const { SarvamError } = await import('./lib/sarvam.js');
 const { compare } = await import('./lib/names.js');
 const { plain } = await import('./public/names.js');
 const { hearCertificate } = await import('./lib/certificate.js');
+const { hearClue } = await import('./lib/clue.js');
 const { hearAbout } = await import('./lib/about.js');
 const { loadLists, search, warm, entries } = await import('./lib/lists.js');
 const { check, crowded, readClue } = await import('./lib/check.js');
@@ -73,6 +74,7 @@ async function recording(req) {
 
 const API = {
   async certificate(req) { return hearCertificate(...await recording(req)); },
+  async clue(req) { return hearClue(...await recording(req)); },
   async about(req) { return hearAbout(...await recording(req)); },
   async names(req) {
     const { names } = await json(req);

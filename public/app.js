@@ -102,8 +102,11 @@ const hit=(S,i)=>{const h=S.hits.results[i],f=fitOf(S,i),pg=S.fits?.[i]?.page||h
 const clueBox=S=>{const n=S.hits.results.length,k=S.fits?Object.values(S.fits):[],y=k.filter(x=>x.fit==='yes').length;
   return`<div class="clue"><h2>${n===1?'Is it yours?':'Which one is yours?'}</h2><p class="note">Type one thing about them. We’ll open ${n===1?'the list':`all ${n} lists`} and look for it beside the name.</p>
   <label class="fld plain"><span>Postal PIN code, town, or father’s or husband’s name</span><input data-clue value="${esc(S.clue)}" autocomplete="off" spellcheck="false" maxlength="60" enterkeyhint="search"></label>
-  <p class="note">Use the address they had when they bought the shares.</p>${S.clueOops?`<p class="oops" role="alert">${S.clueOops}</p>`:''}
+  <p class="note">Use the address they had when they bought the shares.</p>
+  ${S.checkingLists?'':`<div class="little">${micButton(S,micText(S,...S.clueHeard?['Say it again',`We heard “${esc(S.clueHeard)}”`]:['Or say it','“We lived in Pune.” Any language works.']))}</div>`}${S.clueOops?`<p class="oops" role="alert">${S.clueOops}</p>`:''}
   ${S.fits?`<p class="tally" role="status">${S.checkingLists?`Read ${k.length} of ${n}. ${y?`${y} ${y===1?'fits':'fit'} so far.`:'This can take a minute.'}`:y?`${y} of ${n} ${y===1?'fits':'fit'}.`:k.every(x=>x.fit==='unread')?'We couldn’t read these lists just now. Please try again.':'None of these clearly fits. Try another clue, such as an older address.'}</p>`:''}</div>`};
+const blanks=L=>L.join('\n\n').replace(/\[(.+?)\]/g,'________ ($1)');
+const whatsapp=(intro,L)=>`<a class="alt send" href="https://wa.me/?text=${encodeURIComponent(`${intro}\n\n${blanks(L)}`)}" target="_blank" rel="noopener noreferrer">Send on WhatsApp</a>`; // opens their own WhatsApp, where they choose who gets it
 const micText=(S,a,b)=>({rec:['Listening','Tap again when you’ve finished.'],busy:['Writing it down','One moment.']}[S.mic]||[a,b]);
 const micButton=(S,T)=>`<button class="mic ${S.mic==='rec'?'on':S.mic||''}" data-mic aria-live="polite"><i>${ROS}${art('mic')}</i><span><b>${T[0]}</b><small class="${S.heard&&!S.mic?'heard':''}">${T[1]}</small></span></button>`;
 const KIND_ASK=[['spelling','Only the spelling is different'],['short','One is shorter, reordered or has initials'],['surname','The surname changed'],['person','They are two different people']];
@@ -128,7 +131,7 @@ search:S=>{const ONLY=(S,r)=>r.more||S.only?`<label class="fld plain"><span>Comp
    ${sorted(S).map(([t,l])=>!l.length?'':t==='no'?`<details class="nots"><summary>${l.length} with a different PIN code</summary>${l.map(i=>hit(S,i)).join('')}</details>`:l.map(i=>hit(S,i)).join('')).join('')}${r.more?'<p class="note" style="margin-bottom:12px">There are more matches than fit here. Add the company, or a middle name above, to see others.</p>':''}${ONLY(S,r)}`
    :S.only?`${ONLY(S,r)}<div class="hit" role="status"><h2>Not under that company</h2><p>Check how the company is spelt, or clear it to see every match for this name.</p></div>`
    :`<div class="hit" role="status"><h2>No match in our lists yet</h2><p>That doesn’t mean there’s nothing. So far we’ve read lists from ${r.companies} ${r.companies===1?'company':'companies'}, and there are over a thousand more.</p><details><summary>Companies we’ve read</summary><p>${esc((r.read??[]).join(', '))}.</p></details><div class="act"><a href="${IEPF}" target="_blank" rel="noopener noreferrer">Search the government’s site (needs a login)</a></div></div>`}`,
-  r?`${r.results.length?`<button class="go" data-check ${S.clue.trim()&&!S.checkingLists?'':'disabled'}>${S.checkingLists?'Reading the lists':r.results.length===1?'Check it for me':'Check them for me'}</button><button class="quiet" data-again>Search another name</button>`:'<button class="go" data-again>Search another name</button><button class="quiet" data-go="say" data-carry>I know the company already</button>'}`:`<button class="go" data-search ${S.q.trim()&&!S.mic&&!S.searching?'':'disabled'}>${S.searching?'Looking':'Search the lists'}</button>`)},
+  r?`${r.results.length?`<button class="go" data-check ${S.clue.trim()&&!S.checkingLists&&!S.mic?'':'disabled'}>${S.checkingLists?'Reading the lists':r.results.length===1?'Check it for me':'Check them for me'}</button><button class="quiet" data-again>Search another name</button>`:'<button class="go" data-again>Search another name</button><button class="quiet" data-go="say" data-carry>I know the company already</button>'}`:`<button class="go" data-search ${S.q.trim()&&!S.mic&&!S.searching?'':'disabled'}>${S.searching?'Looking':'Search the lists'}</button>`)},
 
 say:S=>{const F=(k,l,x='')=>`<label class="fld"><span>${l}</span><input data-f="${k}" value="${esc(S[k])}" class="${S.inked?.includes(k)?'new':''}" autocomplete="off" maxlength="80" ${x}></label>`;
   const T=S.mic?micText(S):S.heard?['Say it again',`We heard “${esc(S.heard)}”`]:['Read it out','In any language. Or tap a line and type.'];
@@ -174,7 +177,7 @@ gaps:S=>{const g=gaps(S),open=g.filter(x=>!x.ok).length;
   ${g.length?'<div class="todo">':''}${g.map(x=>`<div class="gap ${x.ok?'ok':''}"><span class="no">${x.ok?icon('<path d="M5 12l5 5 9-11"/>',18,'style="margin-top:-2px"'):x.no}</span><div><h2>${x.ok?DONE[x.id]:x.h}</h2><p>${x.p}</p><button data-close="${x.id}">${x.ok?'Undo':'I have this now'}</button></div></div>`).join('')}${g.length?'</div>':''}`,next('Write to the company','letter'))},
 
 letter:S=>{const L=letter(S);return page('letter',`<div class="head"><h1>Your letter is ready</h1><p class="hint">Fill in the red blanks yourself. We never see them.</p>${art('postbox')}</div><div class="ltr">${L.map(p=>`<p>${esc(p).replace(/\[(.+?)\]/g,'<span class="fill">$1</span>').replace(/\n/g,'<br>')}</p>`).join('')}</div>`,
-  `<button class="go" data-copy>${S.copied||'Copy the letter'}</button><button class="quiet" data-go="gaps">Back to the gaps</button>`)}
+  `<button class="go" data-copy>${S.copied||'Copy the letter'}</button>${whatsapp(`Letter to ${S.company}, about shares in the name of ${S.name}. Please check it and fill in the blanks.`,L)}`)}
 };
 /* ---------- other money you may be owed ---------- */
 const yn3=(k,q,note='')=>`<div class="q"><h2>${q}</h2>${note?`<p class="note" style="margin:-6px 0 10px">${note}</p>`:''}<div class="yn three" role="group" aria-label="${q}">${[['yes','Yes'],['no','No'],['unsure','Not sure']].map(([v,x])=>`<button data-yn="${k}:${v}" aria-pressed="${S[k]===v}">${x}</button>`).join('')}</div></div>`;
@@ -208,7 +211,7 @@ late:S=>page('late',`<h1>Did the money come back late?</h1><p class="hint">This 
 
 bank:S=>page('bank',`<div class="head"><h1>Your letter to the bank</h1><p class="hint">Fill in the red blanks yourself. We never see them.</p>${art('postbox')}</div><div class="ltr">${ltr(bankLetter(S))}</div>
   <p class="note" style="margin-top:14px">You can paste this into the bank’s app, email or complaint form. If it isn’t settled in a month, <a href="https://cms.rbi.org.in/" target="_blank" rel="noopener noreferrer">complain to the RBI for free</a>.</p>`,
-  `<button class="go" data-copy="bank">${S.copied||'Copy the letter'}</button>`),
+  `<button class="go" data-copy="bank">${S.copied||'Copy the letter'}</button>${whatsapp('Letter to the bank, about a failed payment. Please check it and fill in the blanks.',bankLetter(S))}`),
 
 family:S=>page('family',`<h1>What could the family claim?</h1><p class="hint">We’re sorry for your loss. If you don’t know an answer, choose “Not sure”.</p>
   ${yn3('accident','Was it an accident?')}
@@ -269,7 +272,7 @@ function letter(S){
 /* ---------- state and wiring ---------- */
 const fresh=()=>({at:'start',name:'',company:'',shares:'',year:'',pan:'',demat:'',death:'',whose:'',sign:'',have:{},closed:{},
   pay:'',paid:'',back:'',gone:false,accident:'',job:'',cut436:'',cut20:'',jandhan:'',age:'',tax:'',land:false,baby:false,daughter:false,college:false,hearing:'',
-  q:'',only:'',hits:null,clue:'',asked4:'',fits:null,checkingLists:false,clueOops:'',searching:false,from:null,mic:'',heard:'',inked:null,oops:'',lang:'en-IN',said:{},kind:'',check:'',checking:false,asked:false,playing:''});
+  q:'',only:'',hits:null,clue:'',asked4:'',fits:null,checkingLists:false,clueOops:'',clueHeard:'',searching:false,from:null,mic:'',heard:'',inked:null,oops:'',lang:'en-IN',said:{},kind:'',check:'',checking:false,asked:false,playing:''});
 const SAMPLE={name:'Sunita Sharma',company:'ITC Limited',shares:'50',year:'2007',pan:'Sunita Verma',demat:'Sunita Verma',death:'Sunita Sharma',sample:true};
 let S=fresh(),trail=[];
 const root=document.getElementById('root');
@@ -300,8 +303,8 @@ function drop(){turn++;if(rec){rec.onstop=null;if(rec.state!=='inactive')rec.sto
 async function record(){
   if(S.mic==='busy')return;
   if(S.mic==='rec')return rec?.stop();
-  quiet();S.oops=S.heard='';S.inked=null;
-  const mine=++turn,fail=m=>{if(mine===turn){S.mic='';S.oops=m;draw(1);refocus('[data-mic]')}};
+  quiet();S.oops=S.heard='';S.inked=null;const clue=S.at==='search'&&!!S.hits;if(clue)S.clueOops=S.clueHeard='';
+  const mine=++turn,fail=m=>{if(mine===turn){S.mic='';S[clue?'clueOops':'oops']=m;draw(1);refocus('[data-mic]')}};
   if(!navigator.mediaDevices||!window.MediaRecorder)return fail('This browser can’t record. Please type instead.');
   let stream;try{stream=await navigator.mediaDevices.getUserMedia({audio:{channelCount:1,noiseSuppression:true}})}
   catch{return fail('We can’t use the microphone. Allow it in your browser settings, or type instead.')}
@@ -314,7 +317,11 @@ async function record(){
     clearTimeout(stopAt);stream.getTracks().forEach(t=>t.stop());const kind=rec.mimeType||type;rec=null;
     S.mic='busy';draw(1);
     try{
-      const r=await ask(S.at==='scheme'?'about':'certificate',new Blob(parts,{type:kind}),kind);if(mine!==turn)return;
+      const r=await ask(clue?'clue':S.at==='scheme'?'about':'certificate',new Blob(parts,{type:kind}),kind);if(mine!==turn)return;
+      if(clue){
+        if(!r.clue)return fail(r.heard?'We heard you, but not a PIN code, town or name. Try again, or type it.':'We didn’t hear anything. Try again, or type it.');
+        Object.assign(S,{clue:r.clue,clueHeard:r.heard,mic:''});draw(1);return root.querySelector('.go').focus({preventScroll:true}); // they look it over before the lists are opened
+      }
       const got=Object.entries(r.fields||{}).filter(([,v])=>v);
       if(S.at==='scheme'){
         if(!got.length)return fail(r.heard?'We heard you, but not your age or work. Try again, or fill it in below.':'We didn’t hear anything. Try again, or fill it in below.');
@@ -373,7 +380,7 @@ async function find(){
 const unfit=()=>{stopCheck?.abort();Object.assign(S,{fits:null,checkingLists:false,clueOops:''})};
 let stopCheck=null;
 async function checkLists(){
-  if(!S.clue.trim()||S.checkingLists||!S.hits?.results.length)return;
+  if(!S.clue.trim()||S.checkingLists||S.mic||!S.hits?.results.length)return;
   unfit();const mine=stopCheck=new AbortController(),r=S.hits,here=()=>stopCheck===mine&&!mine.signal.aborted&&S.hits===r;
   const redraw=()=>{if(!here()||S.at!=='search')return;const on=document.activeElement?.matches?.('[data-clue]');draw(1);if(on){const i=root.querySelector('[data-clue]');i.focus({preventScroll:true});i.setSelectionRange(i.value.length,i.value.length)}};
   document.activeElement?.blur();Object.assign(S,{fits:{},asked4:S.clue.trim(),checkingLists:true});redraw();
@@ -399,7 +406,7 @@ document.addEventListener('click',e=>{
   if('compare'in d)return compare();
   if('search'in d)return find();
   if('check'in d)return checkLists();
-  if('again'in d){unfit();Object.assign(S,{clue:'',hits:null,q:'',only:'',heard:'',oops:''});draw();return refocus('[data-q]')}
+  if('again'in d){unfit();Object.assign(S,{clue:'',clueHeard:'',hits:null,q:'',only:'',heard:'',oops:''});draw();return refocus('[data-q]')}
   if(d.hit){const h=S.hits.results[d.hit],pg=S.fits?.[d.hit]?.page||h.page,keep={at:'search',q:S.q,only:S.only,hits:S.hits,clue:S.clue,asked4:S.asked4,fits:S.fits,checkingLists:S.checkingLists};S=Object.assign(fresh(),keep,{name:nice(h.name),company:h.company,from:{name:h.name,company:h.company,title:h.title,page:pg,unit:h.unit}});return go('say')}
   if('rekind'in d){quiet();Object.assign(S,{kind:'',check:'on',asked:true});return draw(1)}
   if(d.kind){S.kind=d.kind;S.closed.name=false;draw(1);return translate()}
@@ -409,7 +416,7 @@ document.addEventListener('click',e=>{
   if(d.is){S[d.is]=!S[d.is];b.setAttribute('aria-checked',S[d.is]);return}
   if(d.tick){S.have[d.tick]=!S.have[d.tick];b.setAttribute('aria-checked',S.have[d.tick]);return}
   if(d.close){S.closed[d.close]=!S.closed[d.close];S.fresh=S.closed[d.close]?d.close:null;draw(1);if(S.fresh)root.querySelector('.main').scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});return refocus(`[data-close=${d.close}]`)}
-  if('copy'in d){const t=(d.copy==='bank'?bankLetter(S):letter(S)).join('\n\n').replace(/\[(.+?)\]/g,'________ ($1)');
+  if('copy'in d){const t=blanks(d.copy==='bank'?bankLetter(S):letter(S));
     const done=m=>{S.copied=m;draw(1);refocus('[data-copy]')};
     (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>done('Letter copied'),()=>done('Couldn’t copy. Select the text instead'));}
 });
@@ -418,11 +425,11 @@ document.addEventListener('change',e=>{if('lang'in e.target.dataset){quiet();S.l
 document.addEventListener('input',e=>{
   const t=e.target,d=t.dataset;
   if('only'in d)return S.only=t.value;
-  if('clue'in d){S.clue=t.value;root.querySelector('[data-check]').disabled=!S.clue.trim()||S.checkingLists;return}
+  if('clue'in d){S.clue=t.value;root.querySelector('[data-check]').disabled=!S.clue.trim()||S.checkingLists||!!S.mic;return}
   // Only the answer below is redrawn, so an open calendar stays open.
   if(d.date){S[d.date]=t.value;root.querySelector('[data-owed]').innerHTML=owed(S);root.querySelector('.foot').innerHTML=lateFoot(S);reveal();return}
   if('age'in d){S.age=t.value.replace(/\D/g,'');if(t.value!==S.age)t.value=S.age;root.querySelector('.go').disabled=!schemesFor(S)||!!S.mic;return}
-  if('q'in d){S.q=t.value;unfit();S.clue='';S.only='';S.oops='';if(S.hits){S.hits=null;draw(1);const i=root.querySelector('[data-q]');i.focus();i.setSelectionRange(i.value.length,i.value.length)}else root.querySelector('.go').disabled=!S.q.trim()||!!S.mic}
+  if('q'in d){S.q=t.value;unfit();S.clue=S.clueHeard='';S.only='';S.oops='';if(S.hits){S.hits=null;draw(1);const i=root.querySelector('[data-q]');i.focus();i.setSelectionRange(i.value.length,i.value.length)}else root.querySelector('.go').disabled=!S.q.trim()||!!S.mic}
   if(d.f){S[d.f]=t.value;S.sample=false;if(d.f==='name')unjudge();root.querySelector('.go').disabled=!filled(S)||!!S.mic}
   if(d.l){S.name=[...root.querySelectorAll('.word')].map(w=>[...w.querySelectorAll('input')].map(i=>i.value).join('')).filter(Boolean).join(' ');unjudge();if(t.value)(t.nextElementSibling||t).focus()}
   if(d.n){S[d.n]=t.value;unjudge();quiet();
