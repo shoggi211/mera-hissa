@@ -66,13 +66,13 @@ The models listen, sort and speak. **Ordinary code decides what anyone is owed.*
 
 ## Does it work?
 
-| | |
-|---|---|
-| **47,25,861** | entries to search, from 674 companies' lists |
-| **32,977 of 32,989** | names we spot-checked were on the page the app gives |
-| **84 of 84** | name pairs were judged right when Prism was sure enough to decide, out of 100 we made up |
-| **45 of 52** | matches were confirmed from the PIN code printed beside them. The other seven were a fault in our test or a badly laid-out page |
-| **15 of 15** | spoken clues were understood, in 7 languages. These were computer voices, so expect some misses with real people |
+<table>
+  <tr><td nowrap><b>47,25,861</b></td><td>entries to search, from 674 companies' lists</td></tr>
+  <tr><td nowrap><b>32,977 of 32,989</b></td><td>names we spot-checked were on the page the app gives</td></tr>
+  <tr><td nowrap><b>84 of 84</b></td><td>name pairs were judged right when Prism was sure enough to decide, out of 100 we made up</td></tr>
+  <tr><td nowrap><b>45 of 52</b></td><td>matches were confirmed from the PIN code printed beside them. The other seven were a fault in our test or a badly laid-out page</td></tr>
+  <tr><td nowrap><b>15 of 15</b></td><td>spoken clues were understood, in 7 languages. These were computer voices, so expect some misses with real people</td></tr>
+</table>
 
 How each number was measured, and what went wrong along the way: [docs/CHECKS.md](docs/CHECKS.md).
 

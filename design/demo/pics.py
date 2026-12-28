@@ -8,7 +8,7 @@ with sync_playwright() as p:
     g.click('[data-go=search]'); g.fill('[data-q]','Sunita Sharma'); g.click('.go[data-search]'); g.wait_for_selector('.clue'); g.fill('[data-clue]','302015'); g.click('[data-check]'); g.wait_for_function("document.querySelector('[data-check]').textContent.startsWith('Check')",timeout=60000); g.evaluate("document.querySelector('.clue').scrollIntoView()"); snap('match')
     g.goto(U); g.click('[data-sample]')
     for s in ['.go','.go','.go','[data-yn="whose:me"]','[data-yn="sign:no"]','.go','.go[data-compare]']: g.click(s); g.wait_for_timeout(200)
-    g.wait_for_selector('.verdict.bad',timeout=30000); snap('names')
+    g.wait_for_selector('.verdict.bad',timeout=30000); g.wait_for_timeout(700); g.evaluate("document.querySelectorAll('*').forEach(e=>{if(e.scrollTop)e.scrollTop=0})"); snap('names')
     for _ in range(3): g.click('.go'); g.wait_for_timeout(250)
     snap('letter')
     g.goto(U); g.click('[data-go=other]'); g.click('[data-go=scheme]'); g.fill('[data-age]','45'); g.click('[data-yn="tax:no"]'); g.click('[data-is=land]'); g.click('.go'); g.select_option('[data-lang]','hi-IN'); g.wait_for_timeout(3000); snap('schemes')
