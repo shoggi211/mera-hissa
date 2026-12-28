@@ -112,11 +112,11 @@ search:S=>{const ONLY=(S,r)=>r.more||S.only?`<label class="fld plain"><span>Comp
   return page('search',`<h1>Who might be owed shares or dividends?</h1>${r?'':'<p class="hint">Type the full name of the person who bought the shares.</p>'}
   <label class="fld plain"><span>Name</span><input data-q value="${esc(S.q)}" autocomplete="off" spellcheck="false" maxlength="80" enterkeyhint="search"></label>
   ${r?'':micButton(S,T)}${S.oops?`<p class="oops" role="alert">${S.oops}</p>`:''}
-  ${!r?'':r.results.length?`<div role="status"><h2 class="count">${r.results.length===1?'One possible match':r.results.length+' possible matches'}</h2><p class="note">Other people can share a name. We looked through ${r.names.toLocaleString('en-IN')} entries from ${r.companies.length} ${r.companies.length===1?'company':'companies'}. Open the list to check the folio number or address before you go on.</p></div>
+  ${!r?'':r.results.length?`<div role="status"><h2 class="count">${r.results.length===1?'One possible match':r.results.length+' possible matches'}</h2><p class="note">Other people can share a name. We looked through ${r.names.toLocaleString('en-IN')} entries from ${r.companies} ${r.companies===1?'company':'companies'}. Open the list to check the folio number or address before you go on.</p></div>
    ${ONLY(S,r)}
    ${r.results.map((h,i)=>`<div class="hit"><small>${MATCH[h.match]}</small><h2>${esc(nice(h.name))}</h2><p>${esc(h.company)}. ${esc(h.title)}${h.page?`, ${h.unit||'page'} ${h.page}`:''}.</p>${about(h)?`<p class="note">${about(h)}</p>`:''}<div class="act"><a href="${esc(h.url)}${isPdf(h.url)&&h.page?`#page=${h.page}`:''}" target="_blank" rel="noopener noreferrer">${isPdf(h.url)?'Open':'Download'} the list</a><button data-hit="${i}">This could be ours</button></div></div>`).join('')}${r.more?'<p class="note">There are more. Add the company above, or a middle name, to narrow it down.</p>':''}`
    :S.only?`${ONLY(S,r)}<div class="hit" role="status"><h2>Not under that company</h2><p>Check how the company is spelt, or clear it to see every match for this name.</p></div>`
-   :`<div class="hit" role="status"><h2>No match in our lists yet</h2><p>That doesn’t mean there’s nothing. So far we’ve read lists from ${r.companies.length} ${r.companies.length===1?'company':'companies'}, and there are over a thousand more.</p><details><summary>Companies we’ve read</summary><p>${esc([...r.companies].sort().join(', '))}.</p></details><div class="act"><a href="${IEPF}" target="_blank" rel="noopener noreferrer">Search the government’s site (needs a login)</a></div></div>`}`,
+   :`<div class="hit" role="status"><h2>No match in our lists yet</h2><p>That doesn’t mean there’s nothing. So far we’ve read lists from ${r.companies} ${r.companies===1?'company':'companies'}, and there are over a thousand more.</p><details><summary>Companies we’ve read</summary><p>${esc((r.read??[]).join(', '))}.</p></details><div class="act"><a href="${IEPF}" target="_blank" rel="noopener noreferrer">Search the government’s site (needs a login)</a></div></div>`}`,
   r?`<button class="go" data-again>Search another name</button><button class="quiet" data-go="say" data-carry>I know the company already</button>`:`<button class="go" data-search ${S.q.trim()&&!S.mic&&!S.searching?'':'disabled'}>${S.searching?'Looking':'Search the lists'}</button>`)},
 
 say:S=>{const F=(k,l,x='')=>`<label class="fld"><span>${l}</span><input data-f="${k}" value="${esc(S[k])}" class="${S.inked?.includes(k)?'new':''}" autocomplete="off" maxlength="80" ${x}></label>`;
@@ -359,7 +359,7 @@ async function find(){
   catch(e){S.oops=e.message}
   finally{S.searching=false;if(S.at==='search'){draw();S.hits&&root.querySelector('.go').focus({preventScroll:true})}}
 }
-const reveal=()=>{const o=root.querySelector('[data-owed]');if(o?.firstElementChild)o.scrollIntoView({block:'end',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}; // the answer sits below the fold
+const reveal=()=>{const o=root.querySelector('[data-owed]');if(o?.firstElementChild)o.scrollIntoView({block:'end'})}; // the answer sits below the fold
 const unjudge=()=>Object.assign(S,{kind:'',check:'',asked:false,oops:''});
 
 document.addEventListener('click',e=>{

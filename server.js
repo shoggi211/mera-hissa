@@ -19,6 +19,7 @@ const { known, adviceText, adviceAudio, nameAudio } = await import('./lib/voice.
 
 const PUBLIC = join(HERE, 'public');
 const LISTS = warm(loadLists(process.env.LISTS_DIR || join(HERE, 'data')));
+const COMPANIES = [...new Set(LISTS.map(l => l.company))].sort();
 const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.json': 'application/json' };
 const HEADERS = {
   'X-Content-Type-Options': 'nosniff',
@@ -87,7 +88,7 @@ const API = {
     const { results, more } = await search(LISTS, name, { company });
     // The list's own page is linked, so people check addresses and folio numbers there and never here.
     const from = l => ({ company: l.company, title: l.title, url: l.source, year: l.year, ...(l.unit && { unit: l.unit }), ...(l.trail === 'left' && { left: l.years }) });
-    return { results: results.map(({ list, both, ...r }) => ({ ...r, ...from(LISTS[list]), ...(both && { both: LISTS[list].years }) })), more, companies: [...new Set(LISTS.map(l => l.company))], names: entries(LISTS) };
+    return { results: results.map(({ list, both, ...r }) => ({ ...r, ...from(LISTS[list]), ...(both && { both: LISTS[list].years }) })), more, companies: COMPANIES.length, names: entries(LISTS), ...(!results.length && !company && { read: COMPANIES }) }; // the full list of companies is only shown when nothing matched
   },
   async advice(req) {
     const { kind, kinds = [kind], lang } = await json(req);
