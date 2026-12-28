@@ -13,6 +13,7 @@ const { SarvamError } = await import('./lib/sarvam.js');
 const { compare } = await import('./lib/names.js');
 const { plain } = await import('./public/names.js');
 const { hearCertificate } = await import('./lib/certificate.js');
+const { hearAbout } = await import('./lib/about.js');
 const { loadLists, search, warm, entries } = await import('./lib/lists.js');
 const { known, adviceText, adviceAudio, nameAudio } = await import('./lib/voice.js');
 
@@ -59,14 +60,17 @@ const aName = v => {
   return v.trim().replace(/\s+/g, ' ');
 };
 
+async function recording(req) {
+  const type = (req.headers['content-type'] || '').split(';')[0];
+  if (!/^(audio|video)\/(webm|ogg|mp4|mpeg|wav|x-wav|x-m4a)$/.test(type)) throw new Refused(415, 'bad_audio');
+  const audio = await body(req, 3_000_000);
+  if (audio.length < 1000) throw new Refused(400, 'no_sound');
+  return [audio, type];
+}
+
 const API = {
-  async certificate(req) {
-    const type = (req.headers['content-type'] || '').split(';')[0];
-    if (!/^(audio|video)\/(webm|ogg|mp4|mpeg|wav|x-wav|x-m4a)$/.test(type)) throw new Refused(415, 'bad_audio');
-    const audio = await body(req, 3_000_000);
-    if (audio.length < 1000) throw new Refused(400, 'no_sound');
-    return hearCertificate(audio, type);
-  },
+  async certificate(req) { return hearCertificate(...await recording(req)); },
+  async about(req) { return hearAbout(...await recording(req)); },
   async names(req) {
     const { names } = await json(req);
     if (!Array.isArray(names) || names.length < 2 || names.length > 3) throw new Refused(400, 'bad_request');
@@ -86,9 +90,10 @@ const API = {
     return { results: results.map(({ list, both, ...r }) => ({ ...r, ...from(LISTS[list]), ...(both && { both: LISTS[list].years }) })), more, companies: [...new Set(LISTS.map(l => l.company))], names: entries(LISTS) };
   },
   async advice(req) {
-    const { kind, lang } = await json(req);
-    if (!known(kind, lang)) throw new Refused(400, 'bad_request');
-    return { text: await adviceText(kind, lang) };
+    const { kind, kinds = [kind], lang } = await json(req);
+    if (!Array.isArray(kinds) || !kinds.length || kinds.length > 10 || !kinds.every(k => known(k, lang))) throw new Refused(400, 'bad_request');
+    const texts = await Promise.all(kinds.map(k => adviceText(k, lang)));
+    return { text: texts[0], texts: Object.fromEntries(kinds.map((k, i) => [k, texts[i]])) };
   },
   async speak(req) {
     const { kind, lang, name } = await json(req);
