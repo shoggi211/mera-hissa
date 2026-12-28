@@ -25,7 +25,7 @@ Made for the Sarvam Year-End Hackathon, Save More Money track. Work in progress.
 
 | Product | Job | Code |
 |---|---|---|
-| Saaras v4 | Turns speech in any language into text, in English letters | `lib/sarvam.js`, `lib/certificate.js`, `lib/about.js` |
+| Saaras v4 | Turns speech in any language into text, in English letters for names and in digits for numbers | `lib/sarvam.js`, `lib/certificate.js`, `lib/about.js` |
 | Document AI | Reads scanned pages in the PDF lists that companies publish | `lib/sarvam.js`, `lib/lists.js`, `tools/read-list.js` |
 | Sarvam 105B | Sorts that text into name, company, shares and year, or into the answers the scheme rules need | `lib/certificate.js`, `lib/about.js` |
 | Prism | Decides how two names differ: spelling, short form, new surname, or another person. Also drops search results that only look alike | `lib/names.js`, `lib/lists.js` |

@@ -11,6 +11,8 @@ const CASES = [
   ['hi-IN', 'aarti_hi_customer', 'सर्टिफिकेट पर मोहन लाल खन्ना लिखा है, रिलायंस इंडस्ट्रीज़ के पच्चीस शेयर, उन्नीस सौ नब्बे।', ['Mohan Lal Khanna', 'Reliance Industries', '25', '1990']],
   ['kn-IN', 'sahana_kn_customer', 'ಹೆಸರು ಲಕ್ಷ್ಮಿ ಹೆಗ್ಡೆ, ಕಂಪನಿ ಇನ್ಫೋಸಿಸ್, ನೂರು ಷೇರುಗಳು, ಎರಡು ಸಾವಿರದ ಹತ್ತು.', ['Lakshmi Hegde', 'Infosys', '100', '2010']],
   ['en-IN', 'simran_en_customer', 'Asha Pillai, Wipro.', ['Asha Pillai', 'Wipro', '', '']],
+  ['mr-IN', 'ritu_mr_narration', 'नाव सुनीता शर्मा, कंपनी टाटा स्टील, पंचावन्न शेअर, एकोणीसशे एकोणनव्वद.', ['Sunita Sharma', 'Tata Steel', '55', '1989']],
+  ['gu-IN', 'pooja_gu_customer', 'નામ સુનીતા શર્મા, કંપની ટાટા સ્ટીલ, ઓગણપચાસ શેર, ઓગણીસસો પંચાણું.', ['Sunita Sharma', 'Tata Steel', '49', '1995']],
 ];
 mkdirSync('test/results', { recursive: true });
 let right = 0, all = 0;

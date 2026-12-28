@@ -14,6 +14,9 @@ const CASES = [
   ['bn-IN', 'shubh_enhi_ads', 'আমার বয়স ছত্রিশ বছর। আমি অন্যের জমিতে কাজ করি। আয়কর দিই না।', ['36', 'no', 'no', null, null, null]],
   ['mr-IN', 'shubh_enhi_ads', 'माझं वय पंचावन्न आहे. माझा मुलगा कॉलेजमध्ये शिकतो. मी आयकर भरत नाही.', ['55', 'no', null, null, null, 'yes']],
   ['en-IN', 'ishita_en_customer', 'I am thirty, I work in an office in Pune and I pay income tax. My son is six.', ['30', 'yes', null, null, null, null]],
+  // "One less than fifty": spelt in English letters, these came back as 51 and 59.
+  ['mr-IN', 'ritu_mr_narration', 'माझं वय एकोणपन्नास आहे.', ['49', null, null, null, null, null]],
+  ['gu-IN', 'pooja_gu_customer', 'મારી ઉંમર ઓગણપચાસ વર્ષ છે.', ['49', null, null, null, null, null]],
 ];
 const ROUNDS = Number(process.argv[2]) || 1;
 let right = 0, all = 0;
