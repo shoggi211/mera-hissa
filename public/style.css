@@ -28,6 +28,8 @@ h1,h2,.show{font-family:var(--show);font-weight:400;line-height:1.06;text-wrap:b
 .tint{position:absolute;inset:0;z-index:-0;pointer-events:none;overflow:hidden;color:var(--plum);opacity:.09}
 .top{position:relative;display:flex;align-items:center;gap:14px;padding:16px 24px 0;min-height:60px}
 .top .back{flex:none;width:44px;height:44px;margin-left:-12px;display:grid;place-items:center}
+.top .home{flex:none;width:44px;height:44px;margin-right:-12px;display:grid;place-items:center}
+.top .spacer{flex:1}
 .prog{flex:1;height:22px;position:relative}
 .prog svg{position:absolute;inset:0;width:100%;height:100%}
 .main{position:relative;flex:1;overflow:hidden auto;padding:14px 24px 24px;scrollbar-width:none}
@@ -199,7 +201,7 @@ div[role=status]+.fld{margin-top:16px}
 .sample{font-size:15px;font-weight:600;color:var(--red)}
 
 /* other money */
-.other{--bg:#93cfae;--hi:#c9ead7}.late{--bg:#f59f8a;--hi:#ffcdbf}.bank{--bg:#f6c546;--hi:#ffe28d}.family{--bg:#b4bbe8;--hi:#dde0f8}.scheme{--bg:#f4b25e;--hi:#ffdca6}.places{--bg:#9cc6da;--hi:#d0e6f0}
+.other{--bg:#93cfae;--hi:#c9ead7}.late{--bg:#f59f8a;--hi:#ffcdbf}.bank{--bg:#f6c546;--hi:#ffe28d}.family{--bg:#b4bbe8;--hi:#dde0f8}.scheme{--bg:#f4b25e;--hi:#ffdca6}.solar{--bg:#e8cf62;--hi:#f8eab0}.places{--bg:#9cc6da;--hi:#d0e6f0}
 .alt{min-height:52px;padding:8px 14px;border:1.5px solid var(--plum);background:var(--sheet);text-align:center;font-weight:600;line-height:1.25}
 .picks{display:grid;gap:12px;margin:0 5px 6px 0}
 .picks button{background:var(--sheet);border:1.5px solid var(--plum);box-shadow:5px 5px 0 var(--plum);padding:14px 18px 13px}

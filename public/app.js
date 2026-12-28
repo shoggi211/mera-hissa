@@ -1,7 +1,7 @@
 // Mera Hissa, the app in the browser. Screens are plain functions of the state S.
 import { sameName, plain, worst } from './names.js';
 import { ADVICE, LANGS } from './advice.js';
-import { PAYMENTS, late, today, longDate, RBI_RULE, FAMILY, afterDeath, SCHEMES, schemesFor, PLACES, dateNote, CHECKED } from './money.js';
+import { PAYMENTS, late, today, longDate, RBI_RULE, FAMILY, afterDeath, SCHEMES, schemesFor, PLACES, dateNote, CHECKED, SOLAR, SOLAR_CHECKED } from './money.js';
 
 /* ---------- engraved line work, all drawn by maths ---------- */
 const TAU=Math.PI*2, f1=n=>n.toFixed(1);
@@ -78,9 +78,10 @@ const art=(n,c='')=>`<img class="art ${n} ${c}" src="art/${n}.webp" alt="" decod
 const RAYS=`<svg class="rays" viewBox="-600 -600 1200 1200" aria-hidden="true">${Array.from({length:28},(_,i)=>{const a=TAU*i/28,b=a+TAU/56;return`<path fill="#f39a1c" opacity=".62" d="M0 0L${f1(900*Math.cos(a))} ${f1(900*Math.sin(a))}L${f1(900*Math.cos(b))} ${f1(900*Math.sin(b))}Z"/>`}).join('')}</svg>`;
 const FLOW=['say','spell','worth','ask','names','papers','gaps','letter'];
 const icon=(p,s=24,x='')=>`<svg ${x} width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true">${p}</svg>`;
+const HOME_ICON='<path d="M3 11.5L12 4l9 7.5M5.5 10v10h13V10"/>';
 function top(id){
   const i=FLOW.indexOf(id),p=i<0?0:(i+1)/FLOW.length*100;
-  return `<div class="top"><button class="back" data-back aria-label="Back">${icon('<path d="M15 4l-8 8 8 8"/>')}</button>${i<0?'':`<div class="prog" role="img" aria-label="Step ${i+1} of ${FLOW.length}"><svg viewBox="0 0 280 22" preserveAspectRatio="none" style="opacity:.22">${lace(280,22,6,35,.9)}</svg><svg viewBox="0 0 280 22" preserveAspectRatio="none" style="clip-path:inset(0 ${100-p}% 0 0)">${lace(280,22,6,35,1.1)}</svg></div>`}</div>`;
+  return `<div class="top"><button class="back" data-back aria-label="Back">${icon('<path d="M15 4l-8 8 8 8"/>')}</button>${i<0?'<span class="spacer"></span>':`<div class="prog" role="img" aria-label="Step ${i+1} of ${FLOW.length}"><svg viewBox="0 0 280 22" preserveAspectRatio="none" style="opacity:.22">${lace(280,22,6,35,.9)}</svg><svg viewBox="0 0 280 22" preserveAspectRatio="none" style="clip-path:inset(0 ${100-p}% 0 0)">${lace(280,22,6,35,1.1)}</svg></div>`}<button class="home" data-home aria-label="Home">${icon(HOME_ICON)}</button></div>`;
 }
 const page=(id,main,foot='',pic='')=>`<section class="scr ${id}">${TINT}${top(id)}<div class="main${pic?' pic':''}">${pic?`<div>${main}</div>${pic}`:main}</div>${foot?`<div class="foot">${foot}</div>`:''}</section>`;
 const next=(t,to,off)=>`<button class="go" data-go="${to}" ${off?'disabled':''}>${t}</button>`;
@@ -199,7 +200,7 @@ const lateFoot=S=>{const r=late(S.pay,S.paid,S.gone?'':S.back);return next('Writ
 const TICKS=[['land','I own farmland','Or my family does'],['baby','I’m pregnant or had a baby','In the last nine months'],['daughter','I have a daughter under 10',''],['college','Someone at home is in college','Or starting soon']];
 Object.assign(SCR,{
 other:S=>page('other',`<h1>Other money you may be owed</h1><p class="hint">No papers needed. Just a few questions.</p>
-  <div class="picks">${[['late','A payment failed','UPI, card or ATM. The bank owes ₹100 a day for returning it late.'],['family','Someone in the family died','Insurance and PF money that families often don’t hear about.'],['scheme','Government schemes','Say a little about yourself and see what may fit.'],['places','More places to look','Old bank accounts, PF, Sahara and others.']].map(([to,h,p])=>`<button data-go="${to}"><b>${h}</b><span>${p}</span></button>`).join('')}</div>`,'',art('magnifier','low')),
+  <div class="picks">${[['late','A payment failed','UPI, card or ATM. The bank owes ₹100 a day for returning it late.'],['family','Someone in the family died','Insurance and PF money that families often don’t hear about.'],['scheme','Government schemes','Say a little about yourself and see what may fit.'],['solar','Solar, EVs and clean energy','Central subsidies for solar panels, biogas and EVs.'],['places','More places to look','Old bank accounts, PF, Sahara and others.']].map(([to,h,p])=>`<button data-go="${to}"><b>${h}</b><span>${p}</span></button>`).join('')}</div>`,'',art('magnifier','low')),
 
 late:S=>page('late',`<h1>Did the money come back late?</h1><p class="hint">This is for payments that failed, not money sent to the wrong person.</p>
   <div class="q"><h2>What failed?</h2><div class="kinds duo" role="group" aria-label="What failed?">${Object.entries(PAYMENTS).map(([k,[t]])=>`<button data-pay="${k}" aria-pressed="${S.pay===k}">${t}</button>`).join('')}</div></div>
@@ -242,7 +243,11 @@ schemeout:S=>{const g=schemesFor(S)||[],free=g.filter(k=>!SCHEMES[k].pay),paid=g
 
 places:()=>page('places',`<h1>More places to look</h1><p class="hint">We can’t search these for you. All are free, so never pay an agent to look.</p>
   ${PLACES.map(p=>`<div class="hit"><h2>${p.title}</h2><p>${p.say}</p>${p.until?`<p class="note">${dateNote(p)}</p>`:''}<div class="act many">${[p.link,...p.also??[]].map(([t,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${t}</a>`).join('')}</div></div>`).join('')}
-  <p class="note">Links checked on ${CHECKED}. Some of these sites ask for Aadhaar or PAN. We never do.</p>`,next('Search shares and dividends','search'))
+  <p class="note">Links checked on ${CHECKED}. Some of these sites ask for Aadhaar or PAN. We never do.</p>`,next('Search shares and dividends','search')),
+
+solar:()=>page('solar',`<h1>Solar, EVs and clean energy</h1><p class="hint">Current central subsidies. State top-ups may add more.</p>
+  ${SOLAR.map(s=>`<div class="hit">${s.note?`<small>${s.note}</small>`:''}<h2>${s.title}</h2><p class="amt">${s.sum}</p><p>${s.say}</p><div class="act"><a href="${esc(s.link[1])}" target="_blank" rel="noopener noreferrer">${s.link[0]}</a></div></div>`).join('')}
+  <p class="note">Checked on ${SOLAR_CHECKED}. Confirm on the official portal before buying.</p>`,next('Search shares and dividends','search'))
 });
 const ltr=L=>L.map(p=>`<p>${esc(p).replace(/\[(.+?)\]/g,'<span class="fill">$1</span>').replace(/\n/g,'<br>')}</p>`).join('');
 function bankLetter(S){
@@ -286,6 +291,7 @@ function draw(keep){
 const refocus=q=>root.querySelector(q)?.focus({preventScroll:true});
 function leave(){quiet();drop();Object.assign(S,{oops:'',inked:null,fresh:null,copied:null,searching:false})}
 function go(to){leave();trail.push(S.at);S.at=to;draw();history.pushState(trail.length,'');if(shown(S).length)translate()}
+function home(){leave();unfit();trail=[];S=fresh();draw();history.pushState(0,'')}
 addEventListener('popstate',()=>{leave();S.at=trail.pop()||'start';draw()});
 
 /* ---------- talking to our server ---------- */
@@ -400,6 +406,7 @@ document.addEventListener('click',e=>{
   if('sample'in d){S=Object.assign(fresh(),SAMPLE);return go('say')}
   if('carry'in d&&!S.name)S.name=S.q.trim();
   if(d.go)return go(d.go);
+  if('home'in d)return home();
   if('back'in d)return history.back();
   if('mic'in d)return record();
   if(d.hear)return hear(d.hear);
