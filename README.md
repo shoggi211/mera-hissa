@@ -8,6 +8,8 @@
   <a href="docs/CHECKS.md"><b>What we checked</b></a>
 </p>
 
+<p align="center"><a href="https://github.com/shoggi211/mera-hissa/actions/workflows/test.yml"><img src="https://github.com/shoggi211/mera-hissa/actions/workflows/test.yml/badge.svg?branch=main" alt="Tests"></a></p>
+
 Many families in India have old shares and dividends they never claimed. After seven years the shares move to a government fund, the IEPF, and getting them back is hard: **55% of the claims processed in the four years to March 2026 were rejected**, and 25% in the last six months of that period. ([EAC-PM Working Paper 49/2026](https://eacpm.gov.in/wp-content/uploads/2026/05/Case-study-on-IEPFA.pdf))
 
 Mera Hissa (मेरा हिस्सा, "my share") finds the name, works out which match is yours, and gets the claim right before you file it. **You can talk to it in your own language and it talks back, using five Sarvam models.** It never asks for PAN, Aadhaar or bank numbers.
