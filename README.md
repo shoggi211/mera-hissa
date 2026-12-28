@@ -113,4 +113,4 @@ The name lists are not in this repository, because they are lists of real people
 - **No fluent speaker has checked the translations yet.**
 - This is information, not legal or investment advice. The company and the IEPF Authority decide every claim.
 
-<p align="center"><sub>Made for the Sarvam Year-End Hackathon, Save More Money track.</sub></p>
+<p align="center"><sub>Made by <a href="https://github.com/shoggi211">@shoggi211</a> and <a href="https://github.com/sha3212">@sha3212</a> for the Sarvam Year-End Hackathon, Save More Money track.</sub></p>
