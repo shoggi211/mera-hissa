@@ -3,6 +3,7 @@
   "version": "0.1.0",
   "description": "Finds the gaps in an unclaimed-share (IEPF) claim before it is filed.",
   "private": true,
+  "license": "AGPL-3.0-or-later",
   "type": "module",
   "engines": { "node": ">=20.12" },
   "scripts": {
