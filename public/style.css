@@ -197,3 +197,25 @@ div[role=status]+.fld{margin-top:16px}
 .kinds button[aria-pressed=true]{background:var(--plum);color:var(--paper);font-weight:600}
 .langs select{min-height:44px;font:500 17px/1 var(--text);color:var(--plum);background:none;border:0;border-bottom:3px solid var(--plum);border-radius:0;padding:0 4px;max-width:150px}
 .sample{font-size:15px;font-weight:600;color:var(--red)}
+
+/* other money */
+.other{--bg:#93cfae;--hi:#c9ead7}.late{--bg:#f59f8a;--hi:#ffcdbf}.bank{--bg:#f6c546;--hi:#ffe28d}.family{--bg:#b4bbe8;--hi:#dde0f8}.scheme{--bg:#f4b25e;--hi:#ffdca6}.places{--bg:#9cc6da;--hi:#d0e6f0}
+.alt{min-height:52px;padding:8px 14px;border:1.5px solid var(--plum);background:var(--sheet);text-align:center;font-weight:600;line-height:1.25}
+.picks{display:grid;gap:12px;margin:0 5px 6px 0}
+.picks button{background:var(--sheet);border:1.5px solid var(--plum);box-shadow:5px 5px 0 var(--plum);padding:14px 18px 13px}
+.picks button:active{transform:translate(3px,3px);box-shadow:2px 2px 0 var(--plum)}
+.picks b{display:block;font:400 24px/1.1 var(--show);margin-bottom:4px}
+.picks span{display:block;font-size:16px;line-height:1.35;color:var(--plum-soft)}
+.yn.three{grid-template-columns:1fr 1fr 1fr}
+.kinds.duo{grid-template-columns:1fr 1fr;margin-top:0;padding:1px 0 0 1px}
+.kinds.duo button{margin:-1px 0 0 -1px;background:var(--sheet);min-height:58px}
+.kinds.duo button[aria-pressed=true]{background:var(--plum)}
+.fld.plain input[type=date]{font:500 19px/1 var(--text);padding:0 14px;min-width:0;-webkit-appearance:none;appearance:none}
+.hit .amt{font:400 21px/1.2 var(--show);margin-bottom:8px}
+.hit .hurry{color:var(--red);font-weight:600}
+.act .hear{color:var(--plum);margin:0;text-decoration:none}
+.langs.pick{margin:-8px 0 4px}
+.note a{color:var(--plum);font-weight:500;text-underline-offset:3px}
+
+@container (max-height:770px){.start .mark{display:flex;justify-content:space-between}.start .main p{font-size:17px!important;margin-bottom:12px!important}.start .fact{font-size:15px}.start .fact strong{font-size:38px}.start .trunk{margin-top:0}}
+@container (max-height:700px){.start h1{font-size:34px}.start .vow{font-size:14px;margin-top:8px}}
