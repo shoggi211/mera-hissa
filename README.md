@@ -124,6 +124,7 @@ Checked on 28 December 2026 with five common names and 60 real files:
 - With the PIN code printed on the match's own page, it found the right row on 45 of 52. On the other seven we looked by hand: six times our test had taken the next person's PIN code, and one page was laid out too oddly to read.
 - With a PIN code nobody has, it never said "fits" (37 matches tried). Two of those lists couldn't be read.
 - A typical list takes about 2 seconds to read, and up to 20.
+- On the live site, two people with common names checked 20 and 28 matches at the same moment. The first answers came in about 5 seconds and the last in 37 and 45. NTPC's list couldn't be read this way.
 
 This needs Python 3 with `pymupdf` and `openpyxl`. Without them the rest of the app still works.
 
