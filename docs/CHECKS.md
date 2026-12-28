@@ -55,7 +55,7 @@ Ordinary code decides, in `public/money.js`. Sarvam's models never decide what s
 - The app says "you may qualify", never "you qualify". The office that runs a scheme decides.
 - Schemes that people pay into are marked "You pay".
 - Hearing people describe themselves: 8 made-up people in 6 languages, read out by Bulbul. In the last three rounds 144 of 144 answers were right. Earlier rounds found mistakes (a six-year-old son counted as a new baby, for one), which were fixed first, so expect a few on real voices. Run it yourself with `npm run test:about`.
-- The advice is translated once and kept in `lib/translations.json`. A tool checks that the numbers match and that "people" did not become "women" or "men", which happened at first. People who speak the languages have not checked them yet.
+- The advice is translated once and kept in `lib/translations.json`. A tool checks that the numbers match and that "people" did not become "women" or "men", which happened at first. We then found and fixed five sentences by hand: in Hindi, Tamil and Marathi the money for a second child who is a girl was described wrongly, and two Hindi sentences had bad grammar. People who speak the languages have not checked them yet.
 
 ### Solar panels and electric vehicles
 
