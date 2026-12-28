@@ -1,0 +1,2 @@
+// stands in for a person: the microphone hears whichever recording is set in window.__say
+navigator.mediaDevices.getUserMedia=async()=>{const c=new AudioContext(),d=c.createMediaStreamDestination(),b=await c.decodeAudioData(Uint8Array.from(atob(window.__say),x=>x.charCodeAt(0)).buffer),s=c.createBufferSource();s.buffer=b;s.connect(d);s.start(c.currentTime+.25);window.__sayMs=b.duration*1000+700;return d.stream};
