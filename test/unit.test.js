@@ -158,6 +158,13 @@ test('server: bad requests, private files and the key stay out of reach', async 
   for (const p of ['/.env', '/..%2f.env', '/%2e%2e/.env', '/..%5c.env', '/../server.js']) assert.equal((await fetch(url + p)).status, 404, p);
   assert.doesNotMatch(await (await fetch(url + '/app.js')).text(), /test-key|api-subscription-key/);
 });
+test('the check opens only our own lists and never says what is in them', async () => {
+  const m = { url: 'https://example.com/a.pdf', name: 'SHARMA SUNITA', page: 3 };
+  assert.equal((await post('check', { clue: '411001', matches: [{ ...m, url: 'http://127.0.0.1/secret' }] })).status, 400);
+  assert.equal((await (await post('check', { clue: 'Sharma', matches: [m] })).json()).error, 'bad_clue');
+  assert.equal((await post('check', { clue: '411001', matches: [] })).status, 400);
+});
+
 test('limits: one visitor cannot use up the credit', async () => {
   let last; for (let i = 0; i < 65; i++) last = await post('names', { names: ['A', 'A'] });
   assert.equal(last.status, 429);
@@ -174,4 +181,32 @@ test('lists: the packed files load, with places, years and stayed marks intact',
     const [a, b] = loadLists(dir);
     assert.deepEqual([a.year, a.names, b.year, b.names], [2024, [{ n: 'ASHA RAO', p: 3 }], 2011, [{ n: 'ASHA RAO', p: 7, t: 1 }, { n: 'N. IYER', p: 0 }]]);
   } finally { rmSync(dir, { recursive: true }); }
+});
+
+test('a clue picks out one person, and only a PIN code can rule someone out', async () => {
+  const { readClue, fits, verdict } = await import('../lib/check.js');
+  const pin = readClue(' 411 001 ', 'Sunita Sharma'), row = 'SUNITA SHARMA 12 MG ROAD POONA MAHARASHTRA 411001 IN300394-12345678 50.00';
+  assert.deepEqual(pin, { pin: '411001' });
+  assert.equal(readClue('Sharma', 'Sunita Sharma'), null); // her own name tells us nothing
+  assert.equal(readClue('AB12345', 'Sunita Sharma'), null);
+  assert.equal(fits(pin, row, 'Sunita Sharma'), 'yes');
+  assert.equal(fits(pin, row.replace('411001', '411 001'), 'Sunita Sharma'), 'yes');
+  assert.equal(fits(pin, row.replace('411001', '560001'), 'Sunita Sharma'), 'no');
+  assert.equal(fits(pin, 'SUNITA SHARMA S411001 50.00', 'Sunita Sharma'), 'blank'); // an account number
+  assert.equal(fits(pin, '7 234567 SUNITA SHARMA 50.00 unclaimed dividend', 'Sunita Sharma'), 'blank'); // a folio with no address
+  assert.equal(fits(readClue('Pune', 'Sunita Sharma'), row, 'Sunita Sharma'), 'yes'); // old lists say Poona
+  assert.equal(fits(readClue('Ramesh Sharma', 'Sunita Sharma'), row, 'Sunita Sharma'), 'blank');
+  assert.deepEqual(verdict([{ at: 3, fit: 'no' }, { at: 9, fit: 'yes' }], false), { fit: 'yes', page: 9 });
+  assert.equal(verdict([{ at: 3, fit: 'no' }], false).fit, 'unread'); // half a list can't say no
+  assert.equal(verdict([], true).fit, 'unread');
+});
+
+test('the row reader finds the right rows in a sheet', async () => {
+  const { look } = await import('../lib/check.js'), f = join(dir, 'list.csv');
+  writeFileSync(f, 'Name,Address,PIN\nSUNITA SHARMA,1 Lake Road Pune,411001\nSUNITA SHARMA,2 Hill Road Mysore,570001\nANITA RAO,3 Park Road Delhi,110001\nSUNITA SHARMA RAO,4 Fort Road Jaipur,302001\n');
+  const m = { name: 'Sunita Sharma', page: 2 };
+  assert.deepEqual(await look(f, m, { pin: '570001' }), { fit: 'yes', page: 3 });
+  assert.equal((await look(f, m, { pin: '110001' })).fit, 'no'); // that is Anita's
+  assert.equal((await look(f, m, { words: ['delhi'] })).fit, 'blank');
+  assert.equal((await look(f, m, { pin: '302001' })).fit, 'no'); // Sunita Sharma Rao is someone else
 });

@@ -15,11 +15,13 @@ const { plain } = await import('./public/names.js');
 const { hearCertificate } = await import('./lib/certificate.js');
 const { hearAbout } = await import('./lib/about.js');
 const { loadLists, search, warm, entries } = await import('./lib/lists.js');
+const { check, crowded, readClue } = await import('./lib/check.js');
 const { known, adviceText, adviceAudio, nameAudio } = await import('./lib/voice.js');
 
 const PUBLIC = join(HERE, 'public');
 const LISTS = warm(loadLists(process.env.LISTS_DIR || join(HERE, 'data')));
 const COMPANIES = [...new Set(LISTS.map(l => l.company))].sort();
+const SOURCES = new Set(LISTS.map(l => l.source));
 const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.json': 'application/json' };
 const HEADERS = {
   'X-Content-Type-Options': 'nosniff',
@@ -37,7 +39,7 @@ const PER_VISITOR = +process.env.CALLS_PER_VISITOR || 60;  // per 10 minutes
 const PER_DAY = +process.env.CALLS_PER_DAY || 2000;        // everyone together
 const seen = new Map();
 let day = '', total = 0;
-function spend(req) {
+function spend(req, calls = 1) {
   const now = Date.now(), today = new Date(now).toISOString().slice(0, 10);
   if (today !== day) { day = today; total = 0; }
   if (seen.size > 5000) for (const [k, v] of seen) if (v.until < now) seen.delete(k);
@@ -45,7 +47,7 @@ function spend(req) {
   const who = (process.env.CLIENT_IP_HEADER && req.headers[process.env.CLIENT_IP_HEADER.toLowerCase()]) || req.socket.remoteAddress;
   let v = seen.get(who);
   if (!v || v.until < now) seen.set(who, v = { n: 0, until: now + 600_000 });
-  if (++v.n > PER_VISITOR || ++total > PER_DAY) throw new Refused(429, 'too_many');
+  if ((v.n += calls) > PER_VISITOR || (total += calls) > PER_DAY) throw new Refused(429, 'too_many');
 }
 
 async function body(req, max) {
@@ -53,8 +55,8 @@ async function body(req, max) {
   for await (const p of req) { if ((size += p.length) > max) throw new Refused(413, 'too_big'); parts.push(p); }
   return Buffer.concat(parts);
 }
-async function json(req) {
-  try { return JSON.parse(await body(req, 4096)) ?? {}; } catch (e) { throw e instanceof Refused ? e : new Refused(400, 'bad_request'); }
+async function json(req, max = 4096) {
+  try { return JSON.parse(await body(req, max)) ?? {}; } catch (e) { throw e instanceof Refused ? e : new Refused(400, 'bad_request'); }
 }
 const aName = v => {
   if (typeof v !== 'string' || !v.trim() || v.length > 80) throw new Refused(400, 'bad_name');
@@ -90,6 +92,21 @@ const API = {
     const from = l => ({ company: l.company, title: l.title, url: l.source, year: l.year, ...(l.unit && { unit: l.unit }), ...(l.trail === 'left' && { left: l.years }) });
     return { results: results.map(({ list, both, ...r }) => ({ ...r, ...from(LISTS[list]), ...(both && { both: LISTS[list].years }) })), more, companies: COMPANIES.length, names: entries(LISTS), ...(!results.length && !company && { read: COMPANIES }) }; // the full list of companies is only shown when nothing matched
   },
+  /** Opens the lists behind the matches and says which ones fit the clue. It answers yes or no, never what the list says. */
+  async check(req, res) {
+    const { clue, matches } = await json(req, 16_384);
+    if (!Array.isArray(matches) || !matches.length || matches.length > 30) throw new Refused(400, 'bad_request');
+    const wanted = matches.map(m => {
+      if (!SOURCES.has(m?.url)) throw new Refused(400, 'bad_request'); // only lists we have read ourselves
+      return { source: m.url, name: aName(m.name), page: Number.isInteger(m.page) && m.page > 0 ? m.page : 0 };
+    });
+    const seek = typeof clue === 'string' && clue.length <= 60 && readClue(clue, wanted[0].name);
+    if (!seek) throw new Refused(400, 'bad_clue');
+    if (crowded()) throw new Refused(503, 'busy');
+    spend(req, 4); // five calls in all: it is the heaviest thing here
+    const gone = new AbortController(); res.on('close', () => gone.abort());
+    return check(wanted, seek, gone.signal);
+  },
   async advice(req) {
     const { kind, kinds = [kind], lang } = await json(req);
     if (!Array.isArray(kinds) || !kinds.length || kinds.length > 10 || !kinds.every(k => known(k, lang))) throw new Refused(400, 'bad_request');
@@ -114,7 +131,12 @@ export async function handle(req, res) {
       if (!f) throw new Refused(404, 'not_found');
       if (req.method !== 'POST') throw new Refused(405, 'post_only');
       spend(req);
-      const out = await f(req);
+      const out = await f(req, res);
+      if (out[Symbol.asyncIterator]) { // one line per answer, sent as soon as it is known
+        res.writeHead(200, { ...HEADERS, ...no, 'Content-Type': 'application/x-ndjson', 'X-Accel-Buffering': 'no' });
+        for await (const x of out) { if (res.destroyed) return; res.write(JSON.stringify(x) + '\n'); }
+        return res.end();
+      }
       return Buffer.isBuffer(out) ? send(200, 'audio/mpeg', out, no) : send(200, TYPES['.json'], JSON.stringify(out), no);
     } catch (e) {
       if (e instanceof Refused) return send(e.status, TYPES['.json'], JSON.stringify({ error: e.code }), e.status === 413 ? { ...no, Connection: 'close' } : no);

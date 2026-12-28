@@ -4,7 +4,7 @@
 
 When dividends on a share go unclaimed for seven years in a row, the shares move to a government fund, the IEPF. In the four years to March 2026, 55% of the claims processed were rejected. In the last six months of that period it was 25%. ([EAC-PM Working Paper 49/2026](https://eacpm.gov.in/wp-content/uploads/2026/05/Case-study-on-IEPFA.pdf))
 
-Mera Hissa is a phone-first web app. You say or type a family member's name, and it looks through the lists of unclaimed shares and dividends that companies publish. If you have an old certificate, you can read it out instead, in your own language. Then it checks the names across your papers, lists what is missing, and writes the first letter to the company. It never asks for PAN, Aadhaar or bank numbers.
+Mera Hissa is a phone-first web app. You say or type a family member's name, and it looks through the lists of unclaimed shares and dividends that companies publish. Many people can share a name, so you then type one clue (a postal PIN code, a town, or a father's or husband's name), and the app opens each company's list and tells you which match fits. Nobody has to scroll through hundreds of pages. If you have an old certificate, you can read it out instead, in your own language. Then it checks the names across your papers, lists what is missing, and writes the first letter to the company. It never asks for PAN, Aadhaar or bank numbers.
 
 It also covers other money people miss:
 
@@ -107,15 +107,29 @@ cp .env.example .env      # then add your key
 npm start                 # http://localhost:3000
 ```
 
-There is nothing to install. `npm test` runs the free checks. `npm run test:voice` speaks made-up certificates and checks that the app hears them.
+There is nothing to install, apart from Python for the match check (`pip install pymupdf openpyxl`). `npm test` runs the free checks. `npm run test:voice` speaks made-up certificates and checks that the app hears them.
 
 ## Put it online
 
-The phone microphone only works over https, so voice needs a real host. The `Dockerfile` needs no packages. Give it 512 MB of memory or more, set `SARVAM_API_KEY` as a secret on the host, set `CLIENT_IP_HEADER` to the header where the host puts the visitor's address (so the limit per visitor works), and build it on a computer that has the lists in `data/`. `.dockerignore` lets in only the app and the packed lists: no keys, notes or original files. `railway.json` has the settings for Railway, where the header is `x-real-ip`.
+The phone microphone only works over https, so voice needs a real host. The `Dockerfile` installs what it needs. Give it 1 GB of memory (512 MB is enough without the match check), set `SARVAM_API_KEY` as a secret on the host, set `CLIENT_IP_HEADER` to the header where the host puts the visitor's address (so the limit per visitor works), and build it on a computer that has the lists in `data/`. `.dockerignore` lets in only the app and the packed lists: no keys, notes or original files. `railway.json` has the settings for Railway, where the header is `x-real-ip`.
 
 The lists are not on GitHub, so a host that builds straight from this repository will fail at `COPY data data`. Upload from the computer that has them instead: `railway up`. The live app was built this way on 28 December 2026.
 
+## Which match is yours?
+
+`lib/check.js` downloads the lists behind the matches when someone asks, `lib/find_rows.py` finds every row with that name, and ordinary code compares the clue. It uses no AI. The app answers only "fits", "a different PIN code", "the list doesn't show it" or "we couldn't read it", never what a row says. Only a PIN code can rule a match out, because many lists leave out the town or the father. "A different PIN code" needs the whole list read.
+
+Checked on 28 December 2026 with five common names and 60 real files:
+
+- With the PIN code printed on the match's own page, it found the right row on 45 of 52. On the other seven we looked by hand: six times our test had taken the next person's PIN code, and one page was laid out too oddly to read.
+- With a PIN code nobody has, it never said "fits" (37 matches tried). Two of those lists couldn't be read.
+- A typical list takes about 2 seconds to read, and up to 20.
+
+This needs Python 3 with `pymupdf` and `openpyxl`. Without them the rest of the app still works.
+
 ## Privacy
+
+- The clue goes to our server, not to Sarvam or the company, and isn't saved. The lists it opens hold addresses, so they are deleted after 15 minutes.
 
 - The API key stays on the server.
 - We don't save names, recordings or what was said, and errors are logged without them.

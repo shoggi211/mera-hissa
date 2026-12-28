@@ -127,7 +127,7 @@ def year_of(r, label, text):
 
 
 def main(auto, index, folder):
-    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    h = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [h, os.path.join(h, "..", "lib")]
     by = collections.defaultdict(list)
     with open('data/archive-work/sites/companies.json', encoding='utf-8') as f:
         for _, n, ds in json.load(f):

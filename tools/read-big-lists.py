@@ -4,7 +4,7 @@
 # Keeps names and page (or row) numbers only. Each different name is kept once per list, with the first place it appears.
 import io, json, os, re, sys, time
 import datetime
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+h = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [h, os.path.join(h, "..", "lib")]
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 EMPTY = re.compile(r'^(n\.?\s?a\.?|nil|none|null|not (available|applicable)|[\W_]+)$', re.I)

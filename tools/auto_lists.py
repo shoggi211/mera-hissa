@@ -4,7 +4,7 @@
 # Lists that fail the checks are reported and left out, not guessed.
 import collections, csv, importlib.util, io, json, os, re, sys, time, zipfile
 
-HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
+HERE = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [HERE, os.path.join(HERE, "..", "lib")]
 _s = importlib.util.spec_from_file_location('big', os.path.join(HERE, 'read-big-lists.py')); big = importlib.util.module_from_spec(_s); _s.loader.exec_module(big)
 ADDRESS = set('ROAD RD STREET NAGAR FLAT FLOOR COLONY BLOCK PLOT SOCIETY SOC APARTMENT APARTMENTS APTS APT MARG LANE NEAR OPP DIST BUILDING BLDG SECTOR PHASE CROSS VILLAGE TALUKA MUMBAI DELHI CHENNAI KOLKATA BANGALORE HYDERABAD AHMEDABAD PUNE MAHARASHTRA GUJARAT KARNATAKA TAMIL NADU INDIA PRADESH BENGAL KERALA RAJASTHAN HARYANA PUNJAB BIHAR DIVIDEND EQUITY SHARES AMOUNT UNCLAIMED UNPAID FINAL INTERIM'.split())
 NOT_OWNER = re.compile(r'father|husband|company|bank|nominee|joint|2nd|3rd|second|third|bo ?name|broker|scheme|file|sheet|guardian|spouse', re.I)

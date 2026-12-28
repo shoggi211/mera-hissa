@@ -93,6 +93,17 @@ const about=h=>h.left?`It was on the ${h.left[0]} list but not the ${h.left[1]} 
 const isPdf=u=>/\.pdf$/i.test(u);
 const MATCH={same:'Same name',spelling:'Similar spelling',short:'Shorter or longer form'};
 const nice=n=>n===n.toUpperCase()?n.toLowerCase().replace(/(^|[\s.'-])(\p{L})/gu,(m,a,b)=>a+b.toUpperCase()):n; // lists are printed in capitals
+/* Which match is yours: the server opens each company's list and compares one clue, so nobody has to. */
+const FIT={wait:['','Reading this list'],yes:['yes','This one fits'],no:['','A different PIN code'],blank:['','This list doesn’t show it'],unread:['','We couldn’t read this list just now']};
+const fitOf=(S,i)=>S.fits&&(S.fits[i]?.fit??(S.checkingLists?'wait':'unread'));
+const sorted=S=>{const all=S.hits.results.map((_,i)=>i);return S.fits?[['yes'],['wait'],['blank','unread'],['no']].map(g=>[g[0],all.filter(i=>g.includes(fitOf(S,i)))]):[['all',all]]};
+const hit=(S,i)=>{const h=S.hits.results[i],f=fitOf(S,i),pg=S.fits?.[i]?.page||h.page;
+  return`<div class="hit ${f?'f-'+f:''}"><small>${MATCH[h.match]}</small><h2>${esc(nice(h.name))}</h2><p>${esc(h.company)}. ${esc(h.title)}${pg?`, ${h.unit||'page'} ${pg}`:''}.</p>${f?`<p class="fit">${FIT[f][1]}</p>`:''}${f==='yes'?`<p class="note">“${esc(S.asked4)}” is printed beside this name.</p>`:f==='blank'||f==='unread'?'<p class="note">The company can tell you if it’s yours. We’ll write the letter.</p>':''}${about(h)?`<p class="note">${about(h)}</p>`:''}<div class="act"><button data-hit="${i}">${f==='yes'?'Claim this one':'This could be ours'}</button><a class="faint" href="${esc(h.url)}${isPdf(h.url)&&pg?`#page=${pg}`:''}" target="_blank" rel="noopener noreferrer">See the full list</a></div></div>`};
+const clueBox=S=>{const n=S.hits.results.length,k=S.fits?Object.values(S.fits):[],y=k.filter(x=>x.fit==='yes').length;
+  return`<div class="clue"><h2>${n===1?'Is it yours?':'Which one is yours?'}</h2><p class="note">Type one thing about them. We’ll open ${n===1?'the list':`all ${n} lists`} and look for it beside the name.</p>
+  <label class="fld plain"><span>Postal PIN code, town, or father’s or husband’s name</span><input data-clue value="${esc(S.clue)}" autocomplete="off" spellcheck="false" maxlength="60" enterkeyhint="search"></label>
+  <p class="note">Use the address they had when they bought the shares.</p>${S.clueOops?`<p class="oops" role="alert">${S.clueOops}</p>`:''}
+  ${S.fits?`<p class="tally" role="status">${S.checkingLists?`Read ${k.length} of ${n}. ${y?`${y} ${y===1?'fits':'fit'} so far.`:'This can take a minute.'}`:y?`${y} of ${n} ${y===1?'fits':'fit'}.`:k.every(x=>x.fit==='unread')?'We couldn’t read these lists just now. Please try again.':'None of these clearly fits. Try another clue, such as an older address.'}</p>`:''}</div>`};
 const micText=(S,a,b)=>({rec:['Listening','Tap again when you’ve finished.'],busy:['Writing it down','One moment.']}[S.mic]||[a,b]);
 const micButton=(S,T)=>`<button class="mic ${S.mic==='rec'?'on':S.mic||''}" data-mic aria-live="polite"><i>${ROS}${art('mic')}</i><span><b>${T[0]}</b><small class="${S.heard&&!S.mic?'heard':''}">${T[1]}</small></span></button>`;
 const KIND_ASK=[['spelling','Only the spelling is different'],['short','One is shorter, reordered or has initials'],['surname','The surname changed'],['person','They are two different people']];
@@ -109,15 +120,15 @@ start:()=>`<section class="scr start">${RAYS}${BIG}
 
 search:S=>{const ONLY=(S,r)=>r.more||S.only?`<label class="fld plain"><span>Company, if you remember it</span><input data-only value="${esc(S.only)}" autocomplete="off" spellcheck="false" maxlength="80" enterkeyhint="search"></label><button class="quiet" data-search>${S.searching?'Looking':'Show that company'}</button>`:'';
   const T=micText(S,S.q?'Say it again':'Say the name','In any language. Or tap the line and type.'),r=S.hits;
-  return page('search',`<h1>Who might be owed shares or dividends?</h1>${r?'':'<p class="hint">Type the full name of the person who bought the shares.</p>'}
+  return page('search',`${r?.results.length?'':'<h1>Who might be owed shares or dividends?</h1>'}${r?'':'<p class="hint">Type the full name of the person who bought the shares.</p>'}
   <label class="fld plain"><span>Name</span><input data-q value="${esc(S.q)}" autocomplete="off" spellcheck="false" maxlength="80" enterkeyhint="search"></label>
   ${r?'':micButton(S,T)}${S.oops?`<p class="oops" role="alert">${S.oops}</p>`:''}
-  ${!r?'':r.results.length?`<div role="status"><h2 class="count">${r.results.length===1?'One possible match':r.results.length+' possible matches'}</h2><p class="note">Other people can share a name. We looked through ${r.names.toLocaleString('en-IN')} entries from ${r.companies} ${r.companies===1?'company':'companies'}. Open the list to check the folio number or address before you go on.</p></div>
-   ${ONLY(S,r)}
-   ${r.results.map((h,i)=>`<div class="hit"><small>${MATCH[h.match]}</small><h2>${esc(nice(h.name))}</h2><p>${esc(h.company)}. ${esc(h.title)}${h.page?`, ${h.unit||'page'} ${h.page}`:''}.</p>${about(h)?`<p class="note">${about(h)}</p>`:''}<div class="act"><a href="${esc(h.url)}${isPdf(h.url)&&h.page?`#page=${h.page}`:''}" target="_blank" rel="noopener noreferrer">${isPdf(h.url)?'Open':'Download'} the list</a><button data-hit="${i}">This could be ours</button></div></div>`).join('')}${r.more?'<p class="note">There are more. Add the company above, or a middle name, to narrow it down.</p>':''}`
+  ${!r?'':r.results.length?`<div role="status"><h1 class="count">${r.results.length===1?'One possible match':r.results.length+' possible matches'}</h1><p class="note">Other people can share a name. We looked through ${r.names.toLocaleString('en-IN')} entries from ${r.companies} ${r.companies===1?'company':'companies'}.</p></div>
+   ${clueBox(S)}
+   ${sorted(S).map(([t,l])=>!l.length?'':t==='no'?`<details class="nots"><summary>${l.length} with a different PIN code</summary>${l.map(i=>hit(S,i)).join('')}</details>`:l.map(i=>hit(S,i)).join('')).join('')}${r.more?'<p class="note" style="margin-bottom:12px">There are more matches than fit here. Add the company, or a middle name above, to see others.</p>':''}${ONLY(S,r)}`
    :S.only?`${ONLY(S,r)}<div class="hit" role="status"><h2>Not under that company</h2><p>Check how the company is spelt, or clear it to see every match for this name.</p></div>`
    :`<div class="hit" role="status"><h2>No match in our lists yet</h2><p>That doesn’t mean there’s nothing. So far we’ve read lists from ${r.companies} ${r.companies===1?'company':'companies'}, and there are over a thousand more.</p><details><summary>Companies we’ve read</summary><p>${esc((r.read??[]).join(', '))}.</p></details><div class="act"><a href="${IEPF}" target="_blank" rel="noopener noreferrer">Search the government’s site (needs a login)</a></div></div>`}`,
-  r?`<button class="go" data-again>Search another name</button><button class="quiet" data-go="say" data-carry>I know the company already</button>`:`<button class="go" data-search ${S.q.trim()&&!S.mic&&!S.searching?'':'disabled'}>${S.searching?'Looking':'Search the lists'}</button>`)},
+  r?`${r.results.length?`<button class="go" data-check ${S.clue.trim()&&!S.checkingLists?'':'disabled'}>${S.checkingLists?'Reading the lists':r.results.length===1?'Check it for me':'Check them for me'}</button><button class="quiet" data-again>Search another name</button>`:'<button class="go" data-again>Search another name</button><button class="quiet" data-go="say" data-carry>I know the company already</button>'}`:`<button class="go" data-search ${S.q.trim()&&!S.mic&&!S.searching?'':'disabled'}>${S.searching?'Looking':'Search the lists'}</button>`)},
 
 say:S=>{const F=(k,l,x='')=>`<label class="fld"><span>${l}</span><input data-f="${k}" value="${esc(S[k])}" class="${S.inked?.includes(k)?'new':''}" autocomplete="off" maxlength="80" ${x}></label>`;
   const T=S.mic?micText(S):S.heard?['Say it again',`We heard “${esc(S.heard)}”`]:['Read it out','In any language. Or tap a line and type.'];
@@ -258,7 +269,7 @@ function letter(S){
 /* ---------- state and wiring ---------- */
 const fresh=()=>({at:'start',name:'',company:'',shares:'',year:'',pan:'',demat:'',death:'',whose:'',sign:'',have:{},closed:{},
   pay:'',paid:'',back:'',gone:false,accident:'',job:'',cut436:'',cut20:'',jandhan:'',age:'',tax:'',land:false,baby:false,daughter:false,college:false,hearing:'',
-  q:'',only:'',hits:null,searching:false,from:null,mic:'',heard:'',inked:null,oops:'',lang:'en-IN',said:{},kind:'',check:'',checking:false,asked:false,playing:''});
+  q:'',only:'',hits:null,clue:'',asked4:'',fits:null,checkingLists:false,clueOops:'',searching:false,from:null,mic:'',heard:'',inked:null,oops:'',lang:'en-IN',said:{},kind:'',check:'',checking:false,asked:false,playing:''});
 const SAMPLE={name:'Sunita Sharma',company:'ITC Limited',shares:'50',year:'2007',pan:'Sunita Verma',demat:'Sunita Verma',death:'Sunita Sharma',sample:true};
 let S=fresh(),trail=[];
 const root=document.getElementById('root');
@@ -275,7 +286,7 @@ function go(to){leave();trail.push(S.at);S.at=to;draw();history.pushState(trail.
 addEventListener('popstate',()=>{leave();S.at=trail.pop()||'start';draw()});
 
 /* ---------- talking to our server ---------- */
-const SAY={no_key:'Voice and name checks aren’t set up on this server yet.',too_many:'That’s a lot of checks. Please wait ten minutes and try again.',one_word:'Please add a surname or an initial. One word matches too many people.',no_sound:'We didn’t hear anything.',bad_audio:'This browser records in a format we can’t read.'};
+const SAY={no_key:'Voice and name checks aren’t set up on this server yet.',too_many:'That’s a lot of checks. Please wait ten minutes and try again.',one_word:'Please add a surname or an initial. One word matches too many people.',bad_clue:'Type a six-digit PIN code, a town, or a father’s or husband’s first name.',busy:'Many people are checking right now. Please try again in a minute.',no_sound:'We didn’t hear anything.',bad_audio:'This browser records in a format we can’t read.'};
 async function ask(path,body,type='application/json'){
   let r;try{r=await fetch('/api/'+path,{method:'POST',headers:{'Content-Type':type},body:type==='application/json'?JSON.stringify(body):body,signal:AbortSignal.timeout(45000)})}
   catch{throw Error('You seem to be offline.')}
@@ -354,10 +365,25 @@ async function compare(){
 }
 async function find(){
   if(!S.q.trim()||S.searching)return;
-  drop();S.searching=true;S.oops='';draw(1);const q=S.q;
+  drop();unfit();S.searching=true;S.oops='';draw(1);const q=S.q;
   try{const r=await ask('search',{name:q,...(S.only.trim()&&{company:S.only})});if(S.q!==q||S.at!=='search')return;S.hits=r}
   catch(e){S.oops=e.message}
   finally{S.searching=false;if(S.at==='search'){draw();S.hits&&root.querySelector('.go').focus({preventScroll:true})}}
+}
+const unfit=()=>{stopCheck?.abort();Object.assign(S,{fits:null,checkingLists:false,clueOops:''})};
+let stopCheck=null;
+async function checkLists(){
+  if(!S.clue.trim()||S.checkingLists||!S.hits?.results.length)return;
+  unfit();const mine=stopCheck=new AbortController(),r=S.hits,here=()=>stopCheck===mine&&!mine.signal.aborted&&S.hits===r;
+  const redraw=()=>{if(!here()||S.at!=='search')return;const on=document.activeElement?.matches?.('[data-clue]');draw(1);if(on){const i=root.querySelector('[data-clue]');i.focus({preventScroll:true});i.setSelectionRange(i.value.length,i.value.length)}};
+  document.activeElement?.blur();Object.assign(S,{fits:{},asked4:S.clue.trim(),checkingLists:true});redraw();
+  try{
+    const res=await fetch('/api/check',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({clue:S.asked4,matches:r.results.map(h=>({url:h.url,name:h.name,page:h.page}))}),signal:mine.signal});
+    if(!res.ok)throw Error(SAY[(await res.json().catch(()=>({}))).error]||'That didn’t work just now.');
+    const read=res.body.pipeThrough(new TextDecoderStream()).getReader();let rest='';
+    for(;;){const{value,done}=await read.read();if(done)break;rest+=value;const lines=rest.split('\n');rest=lines.pop();if(!here())return;for(const l of lines){const{i,...x}=JSON.parse(l);S.fits[i]=x}redraw()}
+  }catch(e){if(!here())return;S.clueOops=e instanceof TypeError?'You seem to be offline.':e.message;if(!Object.keys(S.fits).length)S.fits=null}
+  if(here()){S.checkingLists=false;redraw();if(S.at==='search')root.querySelector('.tally')?.scrollIntoView({block:'start'})} // the answer sits below the fold
 }
 const reveal=()=>{const o=root.querySelector('[data-owed]');if(o?.firstElementChild)o.scrollIntoView({block:'end'})}; // the answer sits below the fold
 const unjudge=()=>Object.assign(S,{kind:'',check:'',asked:false,oops:''});
@@ -372,8 +398,9 @@ document.addEventListener('click',e=>{
   if(d.hear)return hear(d.hear);
   if('compare'in d)return compare();
   if('search'in d)return find();
-  if('again'in d){Object.assign(S,{hits:null,q:'',only:'',heard:'',oops:''});draw();return refocus('[data-q]')}
-  if(d.hit){const h=S.hits.results[d.hit],keep={at:'search',q:S.q,hits:S.hits};S=Object.assign(fresh(),keep,{name:nice(h.name),company:h.company,from:{name:h.name,company:h.company,title:h.title,page:h.page,unit:h.unit}});return go('say')}
+  if('check'in d)return checkLists();
+  if('again'in d){unfit();Object.assign(S,{clue:'',hits:null,q:'',only:'',heard:'',oops:''});draw();return refocus('[data-q]')}
+  if(d.hit){const h=S.hits.results[d.hit],pg=S.fits?.[d.hit]?.page||h.page,keep={at:'search',q:S.q,only:S.only,hits:S.hits,clue:S.clue,asked4:S.asked4,fits:S.fits,checkingLists:S.checkingLists};S=Object.assign(fresh(),keep,{name:nice(h.name),company:h.company,from:{name:h.name,company:h.company,title:h.title,page:pg,unit:h.unit}});return go('say')}
   if('rekind'in d){quiet();Object.assign(S,{kind:'',check:'on',asked:true});return draw(1)}
   if(d.kind){S.kind=d.kind;S.closed.name=false;draw(1);return translate()}
   if(d.yn){const[k,v]=d.yn.split(':');if(S[k]!==v&&k==='whose')unjudge();S[k]=v;if(k==='whose'&&v==='died')S.sign='';draw(1);return refocus(`[data-yn="${d.yn}"]`)}
@@ -386,15 +413,16 @@ document.addEventListener('click',e=>{
     const done=m=>{S.copied=m;draw(1);refocus('[data-copy]')};
     (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>done('Letter copied'),()=>done('Couldn’t copy. Select the text instead'));}
 });
-document.addEventListener('keydown',e=>{if(e.key==='Enter'&&('q'in e.target.dataset||'only'in e.target.dataset)){e.preventDefault();find()}});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&'clue'in e.target.dataset){e.preventDefault();return checkLists()}if(e.key==='Enter'&&('q'in e.target.dataset||'only'in e.target.dataset)){e.preventDefault();find()}});
 document.addEventListener('change',e=>{if('lang'in e.target.dataset){quiet();S.lang=e.target.value;S.oops='';draw(1);refocus('[data-lang]');translate()}});
 document.addEventListener('input',e=>{
   const t=e.target,d=t.dataset;
   if('only'in d)return S.only=t.value;
+  if('clue'in d){S.clue=t.value;root.querySelector('[data-check]').disabled=!S.clue.trim()||S.checkingLists;return}
   // Only the answer below is redrawn, so an open calendar stays open.
   if(d.date){S[d.date]=t.value;root.querySelector('[data-owed]').innerHTML=owed(S);root.querySelector('.foot').innerHTML=lateFoot(S);reveal();return}
   if('age'in d){S.age=t.value.replace(/\D/g,'');if(t.value!==S.age)t.value=S.age;root.querySelector('.go').disabled=!schemesFor(S)||!!S.mic;return}
-  if('q'in d){S.q=t.value;S.only='';S.oops='';if(S.hits){S.hits=null;draw(1);const i=root.querySelector('[data-q]');i.focus();i.setSelectionRange(i.value.length,i.value.length)}else root.querySelector('.go').disabled=!S.q.trim()||!!S.mic}
+  if('q'in d){S.q=t.value;unfit();S.clue='';S.only='';S.oops='';if(S.hits){S.hits=null;draw(1);const i=root.querySelector('[data-q]');i.focus();i.setSelectionRange(i.value.length,i.value.length)}else root.querySelector('.go').disabled=!S.q.trim()||!!S.mic}
   if(d.f){S[d.f]=t.value;S.sample=false;if(d.f==='name')unjudge();root.querySelector('.go').disabled=!filled(S)||!!S.mic}
   if(d.l){S.name=[...root.querySelectorAll('.word')].map(w=>[...w.querySelectorAll('input')].map(i=>i.value).join('')).filter(Boolean).join(' ');unjudge();if(t.value)(t.nextElementSibling||t).focus()}
   if(d.n){S[d.n]=t.value;unjudge();quiet();
