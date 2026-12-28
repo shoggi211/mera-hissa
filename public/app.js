@@ -227,7 +227,7 @@ schemeout:S=>{const g=schemesFor(S)||[],free=g.filter(k=>!SCHEMES[k].pay),paid=g
   `<button class="go" data-back>Change my answers</button>`)},
 
 places:()=>page('places',`<h1>More places to look</h1><p class="hint">We can’t search these for you. All are free, so never pay an agent to look.</p>
-  ${PLACES.map(p=>`<div class="hit"><h2>${p.title}</h2><p>${p.say}</p>${p.until?`<p class="note">${dateNote(p)}</p>`:''}<div class="act"><a href="${p.link[1]}" target="_blank" rel="noopener noreferrer">${p.link[0]}</a></div></div>`).join('')}
+  ${PLACES.map(p=>`<div class="hit"><h2>${p.title}</h2><p>${p.say}</p>${p.until?`<p class="note">${dateNote(p)}</p>`:''}<div class="act many">${[p.link,...p.also??[]].map(([t,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${t}</a>`).join('')}</div></div>`).join('')}
   <p class="note">Links checked on ${CHECKED}. Some of these sites ask for Aadhaar or PAN. We never do.</p>`,next('Search shares and dividends','search'))
 });
 const ltr=L=>L.map(p=>`<p>${esc(p).replace(/\[(.+?)\]/g,'<span class="fill">$1</span>').replace(/\n/g,'<br>')}</p>`).join('');

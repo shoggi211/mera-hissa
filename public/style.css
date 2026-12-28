@@ -219,3 +219,4 @@ div[role=status]+.fld{margin-top:16px}
 
 @container (max-height:770px){.start .mark{display:flex;justify-content:space-between}.start .main p{font-size:17px!important;margin-bottom:12px!important}.start .fact{font-size:15px}.start .fact strong{font-size:38px}.start .trunk{margin-top:0}}
 @container (max-height:700px){.start h1{font-size:34px}.start .vow{font-size:14px;margin-top:8px}}
+.act.many{flex-wrap:wrap;justify-content:flex-start;gap:10px 22px}

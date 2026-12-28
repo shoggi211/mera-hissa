@@ -124,6 +124,7 @@ The lists are not on GitHub, so a host that builds straight from this repository
 ## Limits today
 
 - Search covers only the lists we have read, from 674 companies. Some large ones are still missing: Reliance, Infosys and Tata Steel only offer a lookup by account number, and we found no list for L&T or Hindustan Unilever. No match does not mean there is nothing.
+- Mutual funds are not in the name search. On 28 December 2026 we went through the industry's list of 42 fund companies and found no downloadable list of names on the pages that loaded; most ask for a PAN or folio number. Nippon India's page takes a name alone, so the app links to it.
 - A common name can match many lists. Adding the company narrows it down.
 - Some lists are old. ITC's is for 2015-16, TCS's are from 2011 and 2012, and Bajaj's are from 2012 and 2016. That money has probably moved to the IEPF since, and the app says so.
 - People share names. A match is a lead to check, not proof.
