@@ -101,8 +101,8 @@ test('schemes: age limits, income tax and what the person ticked', async () => {
 test('places: every link is https, and a date that has passed says so', async () => {
   const { PLACES, SOLAR, SCHEMES, FAMILY, dateNote } = await import('../public/money.js');
   for (const p of PLACES) for (const [t, u] of p.also ?? []) assert.ok(t && u.startsWith('https://'));
-  for (const x of [...PLACES, ...SOLAR, ...Object.values(SCHEMES), ...Object.values(FAMILY)]) assert.match([].concat(x.link).at(-1), /^https:\/\//);
-  assert.ok(SOLAR.length >= 4 && SOLAR.every(s => s.title && s.sum && s.say));
+  for (const x of [...PLACES, ...Object.values(SOLAR), ...Object.values(SCHEMES), ...Object.values(FAMILY)]) assert.match([].concat(x.link).at(-1), /^https:\/\//);
+  assert.ok(Object.values(SOLAR).every(s => s.title && s.sum && s.say));
   const sahara = PLACES.find(p => p.until); assert.match(dateNote(sahara, sahara.until), /until 31 December 2027/); assert.match(dateNote(sahara, '2028-01-01'), /has passed/);
 });
 test('about you: sound becomes answers, and anything unsaid stays empty', async () => {

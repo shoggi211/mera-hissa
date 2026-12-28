@@ -94,8 +94,8 @@ export const PLACES = [
   { title: 'Old mutual funds, with a PAN', say: 'MITRA finds funds left untouched for 10 years, and starts by asking for the investor’s PAN. CAMS shows unpaid money at the many funds it looks after, and asks for the PAN and date of birth. For any other fund, use the industry’s list of official pages.', link: ['MITRA, by MF Central', 'https://app.mfcentral.com/links/mitra'],
     also: [['CAMS', 'https://www.camsonline.com/Investors/Service-requests/GoGreen/Unclaimed-redemption&IDCW'], ['All fund companies', 'https://www.amfiindia.com/online-center/unclaimed-redemption']] },
   { title: 'Sahara co-operative societies', say: 'Refunds for people who put money in Sahara’s four co-operative societies. The portal asks for Aadhaar.', until: '2027-12-31', link: ['Sahara refund portal', 'https://mocrefund.crcs.gov.in/'] },
-  { title: 'Unclaimed income tax refunds', say: 'If a tax refund failed due to old or unvalidated bank details, sign in with your PAN and go to Services → Refund Reissue.', link: ['Income Tax e-Filing', 'https://www.incometax.gov.in/'] },
-  { title: 'PACL (Pearls)', say: 'A banned land-investment scheme; a SEBI committee sells its assets to refund investors. You can check an earlier claim here — new claims are not open.', link: ['PACL refund site', 'https://www.sebipaclrefund.co.in/'] },
+  { title: 'Unclaimed income tax refunds', say: 'A refund can fail when the bank details are old or not validated. Sign in with your PAN, then open Services and Refund Reissue.', link: ['Income Tax e-Filing', 'https://www.incometax.gov.in/'] },
+  { title: 'PACL (Pearls)', say: 'PACL sold land investments that SEBI ordered it to stop. A committee is selling its property to pay people back. You can check a claim you made earlier. We found no notice that new claims are open.', link: ['PACL refund site', 'https://www.sebipaclrefund.co.in/'] },
   { title: 'Every other government scheme', say: 'myScheme is the government’s own scheme finder, for central and state schemes.', link: ['myScheme', 'https://www.myscheme.gov.in/'] },
 ];
 // News in mid-December 2026 said the Supreme Court moved the Sahara date to 31 December 2027. We have not seen the order, so the app says so.
@@ -104,28 +104,18 @@ export const dateNote = (p, now = today()) => !p.until ? '' : now <= p.until
   : `The last date we know of, ${longDate(p.until)}, has passed. Look on the portal for a new one.`;
 export const longDate = iso => new Date(at(iso)).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 
-/* ---------- solar panels, clean energy and EV subsidies ---------- */
+/* ---------- solar panels and electric vehicles ---------- */
+// PM E-DRIVE's dates and segments were read on its own portal. The PM-KUSUM and biogas closing dates come from news and guides, not from a notice we have seen.
 export const SOLAR_CHECKED = '29 December 2026';
-export const SOLAR = [
-  { title: 'PM Surya Ghar (homes)', sum: 'Up to ₹78,000 (₹85,800 special states)', note: 'Rooftop solar panels',
-    say: '₹30,000 for 1 kW, ₹60,000 for 2 kW, and ₹78,000 for 3 kW+. Uses Made-in-India panels and a net meter; bank loans cover the rest.',
-    link: ['pmsuryaghar.gov.in', 'https://pmsuryaghar.gov.in/'] },
-  { title: 'PM Surya Ghar (housing societies)', sum: '₹18,000 per kW (up to 500 kW)', note: 'RWAs and apartments',
-    say: 'For common facilities like lifts, water pumps and EV charging, up to 3 kW per flat. Special states get 10% extra.',
-    link: ['pmsuryaghar.gov.in', 'https://pmsuryaghar.gov.in/'] },
-  { title: 'PM-KUSUM', sum: 'Up to 60% subsidy', note: 'Farmers · solar pumps',
-    say: '30% central plus 30% state subsidy for solar pumps and barren-land solar plants; ~10% farmer share. Completion deadline: 31 March 2027.',
-    link: ['pmkusum.mnre.gov.in', 'https://pmkusum.mnre.gov.in/'] },
-  { title: 'PM E-DRIVE (vehicles)', sum: '₹5,000 e-2W · ₹12,500 e-rickshaw · ₹9.6L e-truck', note: 'Extended to 31 March 2028',
-    say: 'Cut upfront via Aadhaar e-voucher; also covers e-buses and e-ambulances. L5 e-3W closed Dec 2025; private e-cars get 5% GST, no cash subsidy.',
-    link: ['pmedrive.heavyindustries.gov.in', 'https://pmedrive.heavyindustries.gov.in/'] },
-  { title: 'PM E-DRIVE (charging stations)', sum: '₹2,000 crore central outlay', note: 'Public EV chargers',
-    say: 'Funds public fast chargers through govt and PSU agencies; states add concessional EV power tariffs and local subsidies.',
-    link: ['pmedrive.heavyindustries.gov.in', 'https://pmedrive.heavyindustries.gov.in/'] },
-  { title: 'National Biogas Programme', sum: 'Central subsidy per plant', note: 'Household biogas',
-    say: 'Supports small family biogas plants (1–25 m³) for cooking gas and manure, with higher rates for SC/ST, NE and hilly states.',
-    link: ['mnre.gov.in', 'https://mnre.gov.in/'] },
-  { title: 'Solar-powered vehicles', sum: 'No standalone central subsidy', note: 'State EV policies may help',
-    say: 'No separate central subsidy for solar cars or retrofits yet. Check standard EV rules and state road-tax waivers on myScheme.',
-    link: ['myScheme', 'https://www.myscheme.gov.in/'] },
-];
+export const SOLAR = {
+  roof: { title: 'Solar panels at home (PM Surya Ghar)', sum: 'Up to ₹78,000', link: 'https://pmsuryaghar.gov.in/',
+    say: 'The government pays back 30,000 rupees for a 1 kilowatt system, 60,000 rupees for 2 kilowatts, and 78,000 rupees for 3 kilowatts or more. Hill states, the north east and the islands get 10 percent more. The scheme is set to run until 31 March 2027, so check the date on the portal before you pay anyone.' },
+  society: { title: 'Solar for a housing society (PM Surya Ghar)', sum: '₹18,000 per kilowatt', link: 'https://pmsuryaghar.gov.in/',
+    say: 'A housing society can get 18,000 rupees per kilowatt for solar panels that run its lifts, water pumps and common lights. The limit is 500 kilowatts, counting 3 kilowatts for each home.' },
+  ev: { title: 'Electric scooter or e-rickshaw (PM E-DRIVE)', sum: 'Up to ₹5,000 off a scooter, ₹12,500 off an e-rickshaw', link: 'https://pmedrive.heavyindustries.gov.in/',
+    say: 'The dealer takes this off the price when you buy, so ask for it on the bill. It is only for approved models with modern batteries, and it runs until 31 March 2028 or until the money is used up. There is no such discount for a private electric car.' },
+  pump: { title: 'Solar pump for a farm (PM-KUSUM)', sum: 'Closed to new applicants for now', link: 'https://pmkusum.mnre.gov.in/',
+    say: 'Reports say this scheme stopped taking new applications in March 2026. If yours was already approved, ask your state agency to finish it before 31 March 2027. A new round is planned but was not open when we checked, so do not pay anyone who offers to apply for you.' },
+  biogas: { title: 'Biogas plant at home', sum: 'No new money announced', link: 'https://biogas.mnre.gov.in/about-the-programmes',
+    say: 'The central subsidy for small biogas plants is reported to have ended on 30 September 2026. Ask your state agency whether anything new has started before you build one.' },
+};

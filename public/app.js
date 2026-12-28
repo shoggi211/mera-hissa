@@ -183,7 +183,7 @@ letter:S=>{const L=letter(S);return page('letter',`<div class="head"><h1>Your le
 /* ---------- other money you may be owed ---------- */
 const yn3=(k,q,note='')=>`<div class="q"><h2>${q}</h2>${note?`<p class="note" style="margin:-6px 0 10px">${note}</p>`:''}<div class="yn three" role="group" aria-label="${q}">${[['yes','Yes'],['no','No'],['unsure','Not sure']].map(([v,x])=>`<button data-yn="${k}:${v}" aria-pressed="${S[k]===v}">${x}</button>`).join('')}</div></div>`;
 const FAMILY_ASKS=S=>['accident','job','cut436','jandhan'].concat(S.accident==='yes'?['cut20']:[]);
-const shown=S=>S.at==='familyout'?afterDeath(S).map(k=>'f.'+k):S.at==='schemeout'?(schemesFor(S)||[]).map(k=>'s.'+k):[]; // what the language and Listen buttons work on
+const shown=S=>S.at==='familyout'?afterDeath(S).map(k=>'f.'+k):S.at==='schemeout'?(schemesFor(S)||[]).map(k=>'s.'+k):S.at==='solar'?Object.keys(SOLAR).map(k=>'g.'+k):[]; // what the language and Listen buttons work on
 const listenIcon=icon('<path d="M4 9v6h4l5 4V5L8 9zM17 9a4 4 0 0 1 0 6"/>');
 const langPick=S=>`<div class="langs pick"><label for="lang">Read this in</label><select id="lang" data-lang>${Object.entries(LANGS).map(([k,t])=>`<option value="${k}" lang="${k.slice(0,2)}" ${S.lang===k?'selected':''}>${t}</option>`).join('')}</select></div>`;
 const card=(S,id,x)=>`<div class="hit">${x.hurry?`<small class="hurry">${x.hurry}</small>`:x.pay?`<small>${x.pay}</small>`:''}<h2>${x.title}</h2><p class="amt">${x.sum}</p><p lang="${S.lang.slice(0,2)}">${esc(S.lang==='en-IN'?x.say:S.said[id+S.lang]||'Translating…')}</p>
@@ -200,7 +200,7 @@ const lateFoot=S=>{const r=late(S.pay,S.paid,S.gone?'':S.back);return next('Writ
 const TICKS=[['land','I own farmland','Or my family does'],['baby','I’m pregnant or had a baby','In the last nine months'],['daughter','I have a daughter under 10',''],['college','Someone at home is in college','Or starting soon']];
 Object.assign(SCR,{
 other:S=>page('other',`<h1>Other money you may be owed</h1><p class="hint">No papers needed. Just a few questions.</p>
-  <div class="picks">${[['late','A payment failed','UPI, card or ATM. The bank owes ₹100 a day for returning it late.'],['family','Someone in the family died','Insurance and PF money that families often don’t hear about.'],['scheme','Government schemes','Say a little about yourself and see what may fit.'],['solar','Solar, EVs and clean energy','Central subsidies for solar panels, biogas and EVs.'],['places','More places to look','Old bank accounts, PF, Sahara and others.']].map(([to,h,p])=>`<button data-go="${to}"><b>${h}</b><span>${p}</span></button>`).join('')}</div>`,'',art('magnifier','low')),
+  <div class="picks">${[['late','A payment failed','UPI, card or ATM. The bank owes ₹100 a day for returning it late.'],['family','Someone in the family died','Insurance and PF money that families often don’t hear about.'],['scheme','Government schemes','Say a little about yourself and see what may fit.'],['solar','Solar panels and electric vehicles','What the government pays towards them, and what has closed.'],['places','More places to look','Old bank accounts, PF, Sahara and others.']].map(([to,h,p])=>`<button data-go="${to}"><b>${h}</b><span>${p}</span></button>`).join('')}</div>`,'',art('magnifier','low')),
 
 late:S=>page('late',`<h1>Did the money come back late?</h1><p class="hint">This is for payments that failed, not money sent to the wrong person.</p>
   <div class="q"><h2>What failed?</h2><div class="kinds duo" role="group" aria-label="What failed?">${Object.entries(PAYMENTS).map(([k,[t]])=>`<button data-pay="${k}" aria-pressed="${S.pay===k}">${t}</button>`).join('')}</div></div>
@@ -245,9 +245,9 @@ places:()=>page('places',`<h1>More places to look</h1><p class="hint">We can’t
   ${PLACES.map(p=>`<div class="hit"><h2>${p.title}</h2><p>${p.say}</p>${p.until?`<p class="note">${dateNote(p)}</p>`:''}<div class="act many">${[p.link,...p.also??[]].map(([t,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${t}</a>`).join('')}</div></div>`).join('')}
   <p class="note">Links checked on ${CHECKED}. Some of these sites ask for Aadhaar or PAN. We never do.</p>`,next('Search shares and dividends','search')),
 
-solar:()=>page('solar',`<h1>Solar, EVs and clean energy</h1><p class="hint">Current central subsidies. State top-ups may add more.</p>
-  ${SOLAR.map(s=>`<div class="hit">${s.note?`<small>${s.note}</small>`:''}<h2>${s.title}</h2><p class="amt">${s.sum}</p><p>${s.say}</p><div class="act"><a href="${esc(s.link[1])}" target="_blank" rel="noopener noreferrer">${s.link[0]}</a></div></div>`).join('')}
-  <p class="note">Checked on ${SOLAR_CHECKED}. Confirm on the official portal before buying.</p>`,next('Search shares and dividends','search'))
+solar:S=>page('solar',`<h1>Solar panels and electric vehicles</h1><p class="hint">Money from the central government. Your state may add more.</p>${langPick(S)}${oops(S)}
+  ${Object.entries(SOLAR).map(([k,x])=>card(S,'g.'+k,x)).join('')}
+  <p class="note">Checked on ${SOLAR_CHECKED}. Look at the official site before you buy.</p>`,next('Search shares and dividends','search'))
 });
 const ltr=L=>L.map(p=>`<p>${esc(p).replace(/\[(.+?)\]/g,'<span class="fill">$1</span>').replace(/\n/g,'<br>')}</p>`).join('');
 function bankLetter(S){
@@ -291,7 +291,8 @@ function draw(keep){
 const refocus=q=>root.querySelector(q)?.focus({preventScroll:true});
 function leave(){quiet();drop();Object.assign(S,{oops:'',inked:null,fresh:null,copied:null,searching:false})}
 function go(to){leave();trail.push(S.at);S.at=to;draw();history.pushState(trail.length,'');if(shown(S).length)translate()}
-function home(){leave();unfit();trail=[];S=fresh();draw();history.pushState(0,'')}
+// Back to the first screen with nothing filled in. It rewinds the history too, so the phone's Back button leaves the app from there.
+function home(){leave();unfit();const n=history.state||0;trail=[];S=Object.assign(fresh(),{lang:S.lang});n?history.go(-n):draw()}
 addEventListener('popstate',()=>{leave();S.at=trail.pop()||'start';draw()});
 
 /* ---------- talking to our server ---------- */
