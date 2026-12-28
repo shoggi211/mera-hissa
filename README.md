@@ -1,23 +1,38 @@
 # Mera Hissa · मेरा हिस्सा
 
-**Find the gaps in an unclaimed-share claim before the company does.**
+**Find unclaimed shares and dividends by name, and get the claim right the first time.**
 
 When dividends on a share go unclaimed for seven years in a row, the shares move to a government fund, the IEPF. In the four years to March 2026, 55% of the claims processed were rejected. In the last six months of that period it was 25%. ([EAC-PM Working Paper 49/2026](https://eacpm.gov.in/wp-content/uploads/2026/05/Case-study-on-IEPFA.pdf))
 
-Mera Hissa is a phone-first web app. You say or type a family member's name, and it looks through the lists of unclaimed shares that companies publish. If you have an old certificate, you can read it out instead, in your own language. Then it checks the names across your papers, lists what is missing, and writes the first letter to the company. It never asks for PAN, Aadhaar or bank numbers.
+Mera Hissa is a phone-first web app. You say or type a family member's name, and it looks through the lists of unclaimed shares and dividends that companies publish. If you have an old certificate, you can read it out instead, in your own language. Then it checks the names across your papers, lists what is missing, and writes the first letter to the company. It never asks for PAN, Aadhaar or bank numbers.
+
+It also covers other money people miss:
+
+- **A payment that failed.** Banks owe ₹100 a day when they return the money late. The app counts the days and writes the letter.
+- **A death in the family.** Five short questions show which insurance and PF money to ask about.
+- **Government schemes.** Say a little about yourself in any language, and see which of eight national schemes to check.
+- **More places to look.** Official searches for bank accounts, PF, mutual funds, the IEPF, Sahara and PACL, and what each one asks for.
 
 Made for the Sarvam Year-End Hackathon, Save More Money track. Work in progress.
+
+**Try it:** https://mera-hissa-production.up.railway.app
+
+| | | |
+|---|---|---|
+| ![Start screen](docs/start.jpg) | ![Counting the days a failed payment came back late](docs/late.jpg) | ![Schemes to check, in Hindi](docs/schemes.jpg) |
 
 ## What Sarvam does in it
 
 | Product | Job | Code |
 |---|---|---|
-| Saaras v4 | Turns speech in any language into text, in English letters | `lib/sarvam.js`, `lib/certificate.js` |
+| Saaras v4 | Turns speech in any language into text, in English letters | `lib/sarvam.js`, `lib/certificate.js`, `lib/about.js` |
 | Document AI | Reads scanned pages in the PDF lists that companies publish | `lib/sarvam.js`, `lib/lists.js`, `tools/read-list.js` |
-| Sarvam 105B | Sorts that text into name, company, shares and year | `lib/certificate.js` |
+| Sarvam 105B | Sorts that text into name, company, shares and year, or into the answers the scheme rules need | `lib/certificate.js`, `lib/about.js` |
 | Prism | Decides how two names differ: spelling, short form, new surname, or another person. Also drops search results that only look alike | `lib/names.js`, `lib/lists.js` |
-| Translate | Puts the advice into 10 Indian languages | `lib/voice.js` |
+| Translate | Puts the advice into 10 Indian languages | `lib/voice.js`, `tools/translate-texts.mjs` |
 | Bulbul v4 Flash | Reads the advice aloud, and names back letter by letter | `lib/voice.js` |
+
+Document AI is used to read lists, not when someone searches. We tested it on a made-up scan and three real lists. Most lists were then read free on our own computer, and 113 scanned ones by another model, so most names in the search did not come through Document AI. `tools/read-list.js --paid` uses it for new scanned lists.
 
 Ordinary code decides **whether** two names differ, and does every sum. Prism only decides **how** they differ. When it is less than 90% sure, the app asks the person instead of guessing.
 
@@ -71,6 +86,16 @@ For hundreds of files at once, `tools/auto_lists.py` finds the name columns by i
 
 Only names and page numbers are kept, in `data/`, which git ignores. Addresses, amounts and folio numbers are dropped. Results link to the company's own PDF.
 
+## Are the money rules right?
+
+Ordinary code decides, in `public/money.js`. Sarvam's models never decide what someone is owed.
+
+- Most rules were read on official pages on 28 December 2026: the RBI's directions of 24 December 2026, EPFO, the Finance Ministry, PM-KISAN, PMMVY and others. Two were not: details of the Ayushman card for people over 70, and the scholarship's rules and last date. For those the app sends people to the official site to check.
+- The app says "you may qualify", never "you qualify". The office that runs a scheme decides.
+- Schemes that people pay into are marked "You pay".
+- Hearing people describe themselves: 8 made-up people in 6 languages, read out by Bulbul. In the last three rounds 144 of 144 answers were right. Earlier rounds found mistakes (a six-year-old son counted as a new baby, for one), which were fixed first, so expect a few on real voices. Run it yourself with `npm run test:about`.
+- The advice is translated once and kept in `lib/translations.json`. A tool checks that the numbers match and that "people" did not become "women" or "men", which happened at first. People who speak the languages have not checked them yet.
+
 ## Run it
 
 You need Node 20.12 or later and a key from [Indus](https://indus.sarvam.ai).
@@ -86,7 +111,9 @@ There is nothing to install. `npm test` runs the free checks. `npm run test:voic
 
 ## Put it online
 
-The phone microphone only works over https, so voice needs a real host. The `Dockerfile` needs no packages. Give it 512 MB of memory or more, set `SARVAM_API_KEY` as a secret on the host, set `CLIENT_IP_HEADER` to the header where the host puts the visitor's address (so the limit per visitor works), and build it on a computer that has the lists in `data/`. `.dockerignore` lets in only the app and the packed lists: no keys, notes or original files. We have run the app from exactly those files, but have not built the image yet. `railway.json` has the settings for Railway, where the header is `x-real-ip`.
+The phone microphone only works over https, so voice needs a real host. The `Dockerfile` needs no packages. Give it 512 MB of memory or more, set `SARVAM_API_KEY` as a secret on the host, set `CLIENT_IP_HEADER` to the header where the host puts the visitor's address (so the limit per visitor works), and build it on a computer that has the lists in `data/`. `.dockerignore` lets in only the app and the packed lists: no keys, notes or original files. `railway.json` has the settings for Railway, where the header is `x-real-ip`.
+
+The lists are not on GitHub, so a host that builds straight from this repository will fail at `COPY data data`. Upload from the computer that has them instead: `railway up`. The live app was built this way on 28 December 2026.
 
 ## Privacy
 
