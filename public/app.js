@@ -1,7 +1,8 @@
 // Mera Hissa, the app in the browser. Screens are plain functions of the state S.
 import { sameName, plain, worst } from './names.js';
-import { ADVICE, TODO, LANGS, spokeIn } from './advice.js';
-import { PAYMENTS, late, today, longDate, RBI_RULE, FAMILY, afterDeath, SCHEMES, schemesFor, PLACES, dateNote, CHECKED, SOLAR, SOLAR_CHECKED } from './money.js';
+import { ADVICE, TODO, AFTER, LANGS, spokeIn } from './advice.js';
+import { BIG as GIANTS, bigCompany } from './companies.js';
+import { PAYMENTS, late, today, longDate, RBI_RULE, FAMILY, afterDeath, SCHEMES, schemesFor, PLACES, dateNote, CHECKED, PLACES_CHECKED, SOLAR, SOLAR_CHECKED } from './money.js';
 
 /* ---------- engraved line work, all drawn by maths ---------- */
 const TAU=Math.PI*2, f1=n=>n.toFixed(1);
@@ -98,6 +99,8 @@ const fitOf=(S,i)=>S.fits&&(S.fits[i]?.fit??(S.checkingLists?'wait':'unread'));
 const sorted=S=>{const all=S.hits.results.map((_,i)=>i);return S.fits?[['yes'],['wait'],['blank','unread'],['no']].map(g=>[g[0],all.filter(i=>g.includes(fitOf(S,i)))]):[['all',all]]};
 const hit=(S,i)=>{const h=S.hits.results[i],f=fitOf(S,i),pg=S.fits?.[i]?.page||h.page;
   return`<div class="hit ${f?'f-'+f:''}"><small>${MATCH[h.match]}</small><h2>${esc(nice(h.name))}</h2><p>${esc(h.company)}. ${esc(h.title)}${pg?`, ${h.unit||'page'} ${pg}`:''}.</p>${f?`<p class="fit">${FIT[f][1]}</p>`:''}${f==='yes'?`<p class="note">“${esc(S.asked4)}” is printed beside this name.</p>`:f==='blank'||f==='unread'?'<p class="note">The company can tell you if it’s yours. We’ll write the letter.</p>':''}${about(h)?`<p class="note">${about(h)}</p>`:''}<div class="act"><button data-hit="${i}">${f==='yes'?'Claim this one':'This could be ours'}</button><a class="faint" href="${esc(h.url)}${isPdf(h.url)&&pg?`#page=${pg}`:''}" target="_blank" rel="noopener noreferrer">See the full list</a></div></div>`};
+const bigCard=b=>`<div class="hit" role="status"><small>We haven’t read this company’s list</small><h2>${b.name}</h2><p>You can check on its own page. ${b.how}</p><p class="note">No number? Write to the company with the name, and ask.</p><div class="act"><button data-write="${b.name}">Write the letter</button><a href="${b.link}" target="_blank" rel="noopener noreferrer">Its official page</a></div></div>`;
+const bigList=()=>`<div class="hit"><h2>Big companies to check yourself</h2><p>We haven’t read these yet. Each link opens the company’s own page.</p><ul class="bigs">${GIANTS.map(b=>`<li><a href="${b.link}" target="_blank" rel="noopener noreferrer">${b.name}</a><span>${b.how}</span></li>`).join('')}</ul></div>`;
 const clueBox=S=>{const n=S.hits.results.length,k=S.fits?Object.values(S.fits):[],y=k.filter(x=>x.fit==='yes').length;
   return`<div class="clue"><h2>${n===1?'Is it yours?':'Which one is yours?'}</h2><p class="note">Type one thing about them. We’ll open ${n===1?'the list':`all ${n} lists`} and look for it beside the name.</p>
   <label class="fld plain"><span>Postal PIN code, town, or father’s or husband’s name</span><input data-clue value="${esc(S.clue)}" autocomplete="off" spellcheck="false" maxlength="60" enterkeyhint="search"></label>
@@ -124,12 +127,12 @@ search:S=>{const ONLY=(S,r)=>r.more||S.only?`<label class="fld plain"><span>Comp
   const T=micText(S,S.q?'Say it again':'Say the name','In any language. Or tap the line and type.'),r=S.hits;
   return page('search',`${r?.results.length?'':'<h1>Who might be owed shares or dividends?</h1>'}${r?'':'<p class="hint">Type the full name of the person who bought the shares.</p>'}
   <label class="fld plain"><span>Name</span><input data-q value="${esc(S.q)}" autocomplete="off" spellcheck="false" maxlength="80" enterkeyhint="search"></label>
-  ${r?'':micButton(S,T)+tongue(S)}${S.oops?`<p class="oops" role="alert">${S.oops}</p>`:''}
+  ${S.big?`<p class="note">That’s a company. We search by the name of a person.</p>${bigCard(S.big)}`:''}${r||S.big?'':micButton(S,T)+tongue(S)}${S.oops?`<p class="oops" role="alert">${S.oops}</p>`:''}
   ${!r?'':r.results.length?`<div role="status"><h1 class="count">${r.results.length===1?'One possible match':r.results.length+' possible matches'}</h1><p class="note">Other people can share a name. We looked through ${r.names.toLocaleString('en-IN')} entries from ${r.companies} ${r.companies===1?'company':'companies'}.</p></div>
    ${clueBox(S)}
    ${sorted(S).map(([t,l])=>!l.length?'':t==='no'?`<details class="nots"><summary>${l.length} with a different PIN code</summary>${l.map(i=>hit(S,i)).join('')}</details>`:l.map(i=>hit(S,i)).join('')).join('')}${r.more?'<p class="note" style="margin-bottom:12px">There are more matches than fit here. Add the company, or a middle name above, to see others.</p>':''}${ONLY(S,r)}`
-   :S.only?`${ONLY(S,r)}<div class="hit" role="status"><h2>Not under that company</h2><p>Check how the company is spelt, or clear it to see every match for this name.</p></div>`
-   :`<div class="hit" role="status"><h2>No match in our lists yet</h2><p>That doesn’t mean there’s nothing. So far we’ve read lists from ${r.companies} ${r.companies===1?'company':'companies'}, and there are over a thousand more.</p><details><summary>Companies we’ve read</summary><p>${esc((r.read??[]).join(', '))}.</p></details><div class="act"><a href="${IEPF}" target="_blank" rel="noopener noreferrer">Search the government’s site (needs a login)</a></div></div>`}`,
+   :S.only?`${ONLY(S,r)}<div class="hit" role="status"><h2>Not under that company</h2><p>Check how the company is spelt, or clear it to see every match for this name.</p></div>${bigCompany(S.only)?bigCard(bigCompany(S.only)):''}`
+   :`<div class="hit" role="status"><h2>No match in our lists yet</h2><p>That doesn’t mean there’s nothing. So far we’ve read lists from ${r.companies} ${r.companies===1?'company':'companies'}, and there are over a thousand more.</p><details><summary>Companies we’ve read</summary><p>${esc((r.read??[]).join(', '))}.</p></details><div class="act"><a href="${IEPF}" target="_blank" rel="noopener noreferrer">Search the government’s site (needs a login)</a></div></div>${bigList()}`}`,
   r?`${r.results.length?`<button class="go" data-check ${S.clue.trim()&&!S.checkingLists&&!S.mic?'':'disabled'}>${S.checkingLists?'Reading the lists':r.results.length===1?'Check it for me':'Check them for me'}</button><button class="quiet" data-again>Search another name</button>`:'<button class="go" data-again>Search another name</button><button class="quiet" data-go="say" data-carry>I know the company already</button>'}`:`<button class="go" data-search ${S.q.trim()&&!S.mic&&!S.searching?'':'disabled'}>${S.searching?'Looking':'Search the lists'}</button>`)},
 
 say:S=>{const F=(k,l,x='')=>`<label class="fld"><span>${l}</span><input data-f="${k}" value="${esc(S[k])}" class="${S.inked?.includes(k)?'new':''}" autocomplete="off" maxlength="80" ${x}></label>`;
@@ -175,18 +178,23 @@ gaps:S=>{const g=gaps(S),open=g.filter(x=>!x.ok).length;
   return page('gaps',`<div class="cert gapcert">${frame(342,262,g)}<div class="in" role="status">${open?`<span class="n">${open}</span><span class="t">${open===1?'gap':'gaps'} to close before you file</span>`:`${art('lotus')}<span class="t" style="font-size:33px;color:var(--green)">No gaps left</span><p class="note" style="margin-top:4px">The company and the IEPF Authority still decide.</p>`}</div></div>
   ${g.length?langPick(S)+oops(S)+'<div class="todo">':''}${g.map(x=>`<div class="gap ${x.ok?'ok':''}"><span class="no">${x.ok?icon('<path d="M5 12l5 5 9-11"/>',18,'style="margin-top:-2px"'):x.no}</span><div><h2>${x.ok?DONE[x.id]:x.h}</h2>${told(S,x.kind,x.p)}<div class="acts"><button data-close="${x.id}">${x.ok?'Undo':'I have this now'}</button>${x.ok?'':listen(S,x.kind)}</div></div></div>`).join('')}${g.length?'</div>':''}`,next('Write to the company','letter'))},
 
-letter:S=>{const L=letter(S);return page('letter',`<div class="head"><h1>Your letter is ready</h1><p class="hint">Fill in the red blanks yourself. We never see them.${S.lang==='en-IN'?'':' It’s in English so the company can read it.'}</p>${art('postbox')}</div><div class="ltr">${L.map(p=>`<p>${esc(p).replace(/\[(.+?)\]/g,'<span class="fill">$1</span>').replace(/\n/g,'<br>')}</p>`).join('')}</div>`,
+letter:S=>{const L=letter(S);return page('letter',`<div class="head"><h1>Your letter is ready</h1><p class="hint">Fill in the red blanks yourself. We never see them.${S.lang==='en-IN'?'':' It’s in English so the company can read it.'} What happens next is below the letter.</p>${art('postbox')}</div><div class="ltr">${L.map(p=>`<p>${esc(p).replace(/\[(.+?)\]/g,'<span class="fill">$1</span>').replace(/\n/g,'<br>')}</p>`).join('')}</div>${after(S)}`,
   `<button class="go" data-copy>${S.copied||'Copy the letter'}</button>${whatsapp(`Letter to ${S.company}, about shares in the name of ${S.name}. Please check it and fill in the blanks.`,L)}`)}
 };
 /* ---------- other money you may be owed ---------- */
 const yn3=(k,q,note='')=>`<div class="q"><h2>${q}</h2>${note?`<p class="note" style="margin:-6px 0 10px">${note}</p>`:''}<div class="yn three" role="group" aria-label="${q}">${[['yes','Yes'],['no','No'],['unsure','Not sure']].map(([v,x])=>`<button data-yn="${k}:${v}" aria-pressed="${S[k]===v}">${x}</button>`).join('')}</div></div>`;
 const FAMILY_ASKS=S=>['accident','job','cut436','jandhan'].concat(S.accident==='yes'?['cut20']:[]);
-const shown=S=>S.at==='familyout'?afterDeath(S).map(k=>'f.'+k):S.at==='schemeout'?(schemesFor(S)||[]).map(k=>'s.'+k):S.at==='solar'?Object.keys(SOLAR).map(k=>'g.'+k):S.at==='gaps'?gaps(S).map(x=>x.kind):S.at==='names'&&ADVICE[judge(S)]?[judge(S)]:[]; // what the language and Listen buttons work on
+const shown=S=>S.at==='familyout'?afterDeath(S).map(k=>'f.'+k):S.at==='schemeout'?(schemesFor(S)||[]).map(k=>'s.'+k):S.at==='solar'?Object.keys(SOLAR).map(k=>'g.'+k):S.at==='gaps'?gaps(S).map(x=>x.kind):S.at==='letter'?Object.keys(AFTER).map(k=>'n.'+k):S.at==='names'&&ADVICE[judge(S)]?[judge(S)]:[]; // what the language and Listen buttons work on
 const listenIcon=icon('<path d="M4 9v6h4l5 4V5L8 9zM17 9a4 4 0 0 1 0 6"/>');
 const langPick=(S,t='Read this in')=>`<div class="langs pick"><label for="lang">${t}</label><select id="lang" data-lang>${Object.entries(LANGS).map(([k,t])=>`<option value="${k}" lang="${k.slice(0,2)}" ${S.lang===k?'selected':''}>${t}</option>`).join('')}</select></div>`;
 const tongue=S=>S.tongue&&!S.mic?langPick(S,'Advice in'):''; // shown once we have switched to the language someone spoke, so they can change it
 const told=(S,id,say)=>`<p lang="${S.lang.slice(0,2)}">${esc(S.lang==='en-IN'?say:S.said[id+S.lang]||'Translating…')}</p>`;
 const listen=(S,id)=>`<button class="hear" data-hear="${id}">${listenIcon}<span>${S.hearing===id&&{wait:'One moment',on:'Stop'}[S.playing]||'Listen'}</span></button>`;
+const inDays=n=>{const d=new Date();d.setDate(d.getDate()+n);return longDate(today(d))};
+const after=S=>{const big=bigCompany(S.company),site=(u,t)=>`<a href="${u}" target="_blank" rel="noopener noreferrer">${t}</a>`;
+  const more={send:big?`<p class="note">For ${big.name}, the registrar is ${big.keeper}.</p>`:'',wait:`<p class="note">If you send it today, that’s ${inDays(30)}.</p>`,scores:'',fund:''};
+  const to={send:big?site(big.link,'The company’s page'):'',scores:site('https://scores.sebi.gov.in/','Open SCORES'),fund:site('https://www.mca.gov.in/','Open the ministry’s site')};
+  return`<section class="after"><h2 class="next">What happens next</h2>${langPick(S)}${oops(S)}<ol class="todo">${Object.entries(AFTER).map(([k,x],i)=>`<li class="gap"><span class="no">${i<2?i+1:'3'}</span><div>${i>1?`<small>${i>2?'Or':'Then'}</small>`:''}<h3>${x.title}</h3>${told(S,'n.'+k,x.say)}${more[k]}<div class="acts">${to[k]||''}${listen(S,'n.'+k)}</div></div></li>`).join('')}</ol></section>`};
 const card=(S,id,x)=>`<div class="hit">${x.hurry?`<small class="hurry">${x.hurry}</small>`:x.pay?`<small>${x.pay}</small>`:''}<h2>${x.title}</h2><p class="amt">${x.sum}</p>${told(S,id,x.say)}
   <div class="act"><a href="${esc([].concat(x.link).at(-1))}" target="_blank" rel="noopener noreferrer">${Array.isArray(x.link)?x.link[0]:'Official site'}</a>${listen(S,id)}</div></div>`;
 const oops=S=>S.oops?`<p class="oops" role="alert">${S.oops}</p>`:'';
@@ -244,7 +252,7 @@ schemeout:S=>{const g=schemesFor(S)||[],free=g.filter(k=>!SCHEMES[k].pay),paid=g
 
 places:()=>page('places',`<h1>More places to look</h1><p class="hint">We can’t search these for you. All are free, so never pay an agent to look.</p>
   ${PLACES.map(p=>`<div class="hit"><h2>${p.title}</h2><p>${p.say}</p>${p.until?`<p class="note">${dateNote(p)}</p>`:''}<div class="act many">${[p.link,...p.also??[]].map(([t,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${t}</a>`).join('')}</div></div>`).join('')}
-  <p class="note">Links checked on ${CHECKED}. Some of these sites ask for Aadhaar or PAN. We never do.</p>`,next('Search shares and dividends','search')),
+  <p class="note">Links checked on ${PLACES_CHECKED}. Some of these sites ask for Aadhaar or PAN. We never do.</p>`,next('Search shares and dividends','search')),
 
 solar:S=>page('solar',`<h1>Solar panels and electric vehicles</h1><p class="hint">Money from the central government. Your state may add more.</p>${langPick(S)}${oops(S)}
   ${Object.entries(SOLAR).map(([k,x])=>card(S,'g.'+k,x)).join('')}
@@ -278,7 +286,7 @@ function letter(S){
 /* ---------- state and wiring ---------- */
 const fresh=()=>({at:'start',name:'',company:'',shares:'',year:'',pan:'',demat:'',death:'',whose:'',sign:'',have:{},closed:{},
   pay:'',paid:'',back:'',gone:false,accident:'',job:'',cut436:'',cut20:'',jandhan:'',age:'',tax:'',land:false,baby:false,daughter:false,college:false,hearing:'',
-  q:'',only:'',hits:null,clue:'',asked4:'',fits:null,checkingLists:false,clueOops:'',clueHeard:'',searching:false,from:null,mic:'',heard:'',inked:null,oops:'',lang:'en-IN',picked:false,tongue:false,said:{},kind:'',check:'',checking:false,asked:false,playing:''});
+  q:'',only:'',hits:null,big:null,clue:'',asked4:'',fits:null,checkingLists:false,clueOops:'',clueHeard:'',searching:false,from:null,mic:'',heard:'',inked:null,oops:'',lang:'en-IN',picked:false,tongue:false,said:{},kind:'',check:'',checking:false,asked:false,playing:''});
 const SAMPLE={name:'Sunita Sharma',company:'ITC Limited',shares:'50',year:'2007',pan:'Sunita Verma',demat:'Sunita Verma',death:'Sunita Sharma',sample:true};
 let S=fresh(),trail=[];
 const root=document.getElementById('root');
@@ -382,6 +390,7 @@ async function compare(){
 }
 async function find(){
   if(!S.q.trim()||S.searching)return;
+  if(S.big=bigCompany(S.q)){drop();S.oops='';return draw()}
   drop();unfit();S.searching=true;S.oops='';draw(1);const q=S.q;
   try{const r=await ask('search',{name:q,...(S.only.trim()&&{company:S.only})});if(S.q!==q||S.at!=='search')return;S.hits=r}
   catch(e){S.oops=e.message}
@@ -408,6 +417,7 @@ const unjudge=()=>Object.assign(S,{kind:'',check:'',asked:false,oops:''});
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b||b.disabled)return;const d=b.dataset;
   if('sample'in d){S=Object.assign(fresh(),speech(),SAMPLE);return go('say')}
+  if(d.write){S.company=d.write;if(!S.name&&!S.big)S.name=S.q.trim();return go('say')}
   if('carry'in d&&!S.name)S.name=S.q.trim();
   if(d.go)return go(d.go);
   if('home'in d)return home();
@@ -440,7 +450,7 @@ document.addEventListener('input',e=>{
   // Only the answer below is redrawn, so an open calendar stays open.
   if(d.date){S[d.date]=t.value;root.querySelector('[data-owed]').innerHTML=owed(S);root.querySelector('.foot').innerHTML=lateFoot(S);reveal();return}
   if('age'in d){S.age=t.value.replace(/\D/g,'');if(t.value!==S.age)t.value=S.age;root.querySelector('.go').disabled=!schemesFor(S)||!!S.mic;return}
-  if('q'in d){S.q=t.value;unfit();S.clue=S.clueHeard='';S.only='';S.oops='';if(S.hits){S.hits=null;draw(1);const i=root.querySelector('[data-q]');i.focus();i.setSelectionRange(i.value.length,i.value.length)}else root.querySelector('.go').disabled=!S.q.trim()||!!S.mic}
+  if('q'in d){S.q=t.value;unfit();S.clue=S.clueHeard='';S.only='';S.oops='';if(S.hits||S.big){S.hits=S.big=null;draw(1);const i=root.querySelector('[data-q]');i.focus();i.setSelectionRange(i.value.length,i.value.length)}else root.querySelector('.go').disabled=!S.q.trim()||!!S.mic}
   if(d.f){S[d.f]=t.value;S.sample=false;if(d.f==='name')unjudge();root.querySelector('.go').disabled=!filled(S)||!!S.mic}
   if(d.l){S.name=[...root.querySelectorAll('.word')].map(w=>[...w.querySelectorAll('input')].map(i=>i.value).join('')).filter(Boolean).join(' ');unjudge();if(t.value)(t.nextElementSibling||t).focus()}
   if(d.n){S[d.n]=t.value;unjudge();quiet();

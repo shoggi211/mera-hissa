@@ -1,6 +1,6 @@
 // Other money a family may be owed. Every rule here was read on the official page named beside it on the CHECKED date.
 // Plain code decides. The AI only turns speech into the answers, and never says who qualifies.
-export const CHECKED = '28 December 2026';
+export const CHECKED = '28 December 2026', PLACES_CHECKED = '28 and 29 December 2026';
 
 const DAY = 864e5;
 const at = iso => { const m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(iso || ''); if (!m) return NaN; const t = Date.UTC(+m[1], m[2] - 1, +m[3]); return new Date(t).toISOString().slice(0, 10) === iso ? t : NaN; };
@@ -87,8 +87,10 @@ export function schemesFor({ age, tax, land, baby, daughter, college }) {
 
 /* ---------- places this app cannot search ---------- */
 export const PLACES = [
+  { title: 'Start here: one page for all of it', say: 'The finance ministry has one page that leads to the official searches for bank deposits, insurance, mutual funds, shares and dividends. It needs no sign-up, but the searches it leads to have their own rules.', link: ['Unclaimed assets portal', 'https://www.unclaimedassetsportal.in/'] },
   { title: 'Shares and dividends the fund already holds', say: 'After seven years unclaimed, dividends move to the government’s fund, the IEPF, and the shares can follow. Its search covers many more companies than ours, but you must sign in with a free account first. Then look for “Search unclaimed amounts” under IEPF services.', link: ['Ministry of Corporate Affairs', 'https://www.mca.gov.in/'] },
   { title: 'Old bank accounts', say: 'Money left in a bank for 10 years moves to a fund at the RBI, and the family can still claim it. UDGAM searches many banks at once. It needs a mobile number and one detail, such as a date of birth.', link: ['UDGAM, by the RBI', 'https://udgam.rbi.org.in/'] },
+  { title: 'Old insurance policies', say: 'The insurance regulator’s page leads to each insurer’s own search. You can also send it a question there, with the policyholder’s name, date of birth and a mobile number.', link: ['Bima Bharosa, by IRDAI', 'https://bimabharosa.irdai.gov.in/Home/UnclaimedAmountsQuery'] },
   { title: 'Old PF from past jobs', say: 'EPFO has no public list of names. Sign in with the PF number, or visit the nearest PF office if there isn’t one.', link: ['EPFO', 'https://www.epfo.gov.in/'] },
   { title: 'Old mutual funds, by name', say: 'Nippon India, which used to be Reliance Mutual Fund, lets you search its unpaid money with just a name. It is the only fund company where we found that.', link: ['Nippon India’s search', 'https://investeasy.nipponindiaim.com/Online/UndeliverdWT/UnclaimedTracker'] },
   { title: 'Old mutual funds, with a PAN', say: 'MITRA finds funds left untouched for 10 years, and starts by asking for the investor’s PAN. CAMS shows unpaid money at the many funds it looks after, and asks for the PAN and date of birth. For any other fund, use the industry’s list of official pages.', link: ['MITRA, by MF Central', 'https://app.mfcentral.com/links/mitra'],

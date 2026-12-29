@@ -114,6 +114,13 @@ test('places: every link is https, and a date that has passed says so', async ()
   assert.ok(Object.values(SOLAR).every(s => s.title && s.sum && s.say));
   const sahara = PLACES.find(p => p.until); assert.match(dateNote(sahara, sahara.until), /until 31 December 2027/); assert.match(dateNote(sahara, '2028-01-01'), /has passed/);
 });
+test('big companies: a typed company is caught, a person never is, and every link is https', async () => {
+  const { BIG, bigCompany } = await import('../public/companies.js');
+  for (const [t, n] of [['Reliance', 'Reliance Industries'], ['RELIANCE INDUSTRIES LTD.', 'Reliance Industries'], ['L&T', 'Larsen & Toubro'], ['hul', 'Hindustan Unilever'], ['Tata Steel Limited', 'Tata Steel'], ['HDFC Bank Ltd', 'HDFC Bank']]) assert.equal(bigCompany(t)?.name, n, t);
+  for (const t of ['', '  ', 'Tata', 'Ratan Tata', 'Sunita Sharma', 'Reliance Chemotex Industries', 'Reliance Power', 'constructor']) assert.equal(bigCompany(t), null, t);
+  for (const b of BIG) { assert.match(b.link, /^https:\/\//); assert.ok(b.keeper && b.how); }
+});
+
 test('about you: sound becomes answers, and anything unsaid stays empty', async () => {
   const r = await (await post('about', Buffer.alloc(4000), 'audio/webm')).json();
   assert.deepEqual(r.fields, { age: '45', tax: 'no', land: 'yes', baby: '', daughter: '', college: '' });

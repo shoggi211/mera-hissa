@@ -28,6 +28,14 @@ export const TODO = {
   chq: { title: 'No cancelled cheque yet', say: 'Take a cheque of your own bank account, the one where you want to receive the dividends. Draw two lines across the cheque and write CANCELLED on it in English.' },
 };
 
+// What to do once the letter has gone. The SCORES limits are from SEBI's own FAQ, the fund's from rule 7 of the IEPF Rules, 2016. No rule we found fixes the 30 days in "wait".
+export const AFTER = {
+  send: { title: 'Send it to the company', say: 'Email the letter to the company’s nodal officer, or send it by registered post. The address is on the company’s website, under investors. Send a copy to its registrar, the firm that looks after its list of shareholders. Keep proof of the date you sent it.' },
+  wait: { title: 'Give them 30 days', say: 'We found no fixed deadline for this reply, so 30 days is only our suggestion. If they ask for papers, send exactly those, and keep a copy of everything.' },
+  scores: { title: 'No reply? Complain to SEBI', say: 'If the company is on the stock market, complain on SCORES, the website of the market regulator, SEBI. The company then has 21 days to answer. SCORES asks for your PAN. Complain within one year of the problem. It does not take complaints about money that is already in the government’s fund.' },
+  fund: { title: 'Already in the government’s fund?', say: 'Ask the company for an entitlement letter. Then fill in Form IEPF-5 on the website of the Ministry of Corporate Affairs, and post the signed papers to the company’s nodal officer. The company has 30 days to send its report. The fund then has 60 days to decide.' },
+};
+
 // Languages that Sarvam can both translate into and speak.
 export const LANGS = {
   'en-IN': 'English', 'hi-IN': 'हिन्दी', 'kn-IN': 'ಕನ್ನಡ', 'ta-IN': 'தமிழ்', 'te-IN': 'తెలుగు', 'ml-IN': 'മലയാളം',

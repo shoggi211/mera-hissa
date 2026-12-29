@@ -55,7 +55,7 @@ Ordinary code decides, in `public/money.js`. Sarvam's models never decide what s
 - The app says "you may qualify", never "you qualify". The office that runs a scheme decides.
 - Schemes that people pay into are marked "You pay".
 - Hearing people describe themselves: 8 made-up people in 6 languages, read out by Bulbul. In the last three rounds 144 of 144 answers were right. Earlier rounds found mistakes (a six-year-old son counted as a new baby, for one), which were fixed first, so expect a few on real voices. Run it yourself with `npm run test:about`.
-- The advice is translated once and kept in `lib/translations.json`. A tool checks that the numbers match and that "people" did not become "women" or "men", which happened at first. We then found and fixed five sentences by hand: in Hindi, Tamil and Marathi the money for a second child who is a girl was described wrongly, and two Hindi sentences had bad grammar. People who speak the languages have not checked them yet.
+- The advice is translated once and kept in `lib/translations.json`. A tool checks that the numbers match and that "people" did not become "women" or "men", which happened at first. We then found and fixed eight sentences by hand. Among them: in Hindi, Tamil and Marathi the money for a second child who is a girl was described wrongly, and two Hindi sentences had bad grammar. People who speak the languages have not checked them yet.
 - The advice follows the language someone speaks. We tried 12 sentences read out by Bulbul in 7 languages, and Saaras named the right language for all 10 full sentences. The other two were a name alone, which changes nothing on purpose. These were computer voices.
 
 ### Solar panels and electric vehicles
@@ -66,3 +66,21 @@ Checked on 29 December 2026.
 - **Solar at home:** the amounts come from the Delhi government's solar page and other state pages. Guides give 31 March 2027 as the end date, and we found no extension.
 - **Solar pumps:** guides and news say new applications stopped in March 2026, and approved ones must finish by 31 March 2027. We haven't seen the notice itself.
 - **Home biogas:** the programme's own page covers 2021-22 to 2025-26. A guide says it was extended once, to 30 September 2026.
+
+## What happens after the letter?
+
+Added on 29 December 2026, from these sources:
+
+- SEBI's own SCORES FAQ: a company has 21 days to answer, a complaint must come within one year, registering needs a PAN, and money already moved to the IEPF is not handled there.
+- Rule 7 of the IEPF Rules, 2016: the company has 30 days to send its report. We read the rule on a website that republishes it, not in the official gazette. The 60 days for the fund to decide comes from the same rule.
+- The claim steps come from Wipro's published procedure, and the current claim form shows the entitlement letter as a yes or no question. We tell people to ask for one.
+- We found no rule that fixes how soon a company must answer the first letter. The app says that 30 days is our suggestion.
+- The seven big companies in the app link to pages we opened ourselves that day.
+
+## Known limits
+
+- No fluent speaker has checked the translations yet.
+- The value estimate covers only ITC, for certificates from 2006 on.
+- ITC's list is for 2015-16 and TCS's are from 2011 and 2012.
+- Two subsidies are marked closed from news reports. We haven't seen the official notices for solar pumps and home biogas, so the app says "reported" and links to the official sites.
+- On the fund company pages that loaded, we found no list of names to download.
