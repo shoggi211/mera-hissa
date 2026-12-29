@@ -53,6 +53,8 @@ def pdf_rows(data, c):
         for number, page in enumerate(d, 1):
             turn = page.rotation_matrix
             words = [(*(pymupdf.Rect(w[:4]) * turn), w[4]) for w in (c['words'](page) if 'words' in c else None) or page.get_text('words')]
+            if c.get('clip'):  # long names run into the address beside them: take only the letters inside the name's own box
+                words = [w for w in words if not n0 <= w[0] < n1] + [w[:5] for w in page.get_text('words', clip=(n0 - 2, 0, n1 - 0.5, page.rect.height))]
             rows = sorted((w for w in words if ax0 <= w[0] < ax1 and w[1] >= c.get('below', 0) and pattern.fullmatch(w[4])), key=lambda w: w[1])
             if c['mode'] == 'centred':
                 edges = row_edges([(w[1] + w[3]) / 2 for w in rows], {(round(w[1], 1), round(w[3], 1)) for w in words})
@@ -65,7 +67,7 @@ def pdf_rows(data, c):
                 else: lo, hi = (rows[i - 1][1] + 3 if i else max(a[1] - 40, c.get('below', 0))), a[1] + 3  # 'bottom'
                 if c.get('breaks'): yield number, join([column(words, n0, n1, lo, hi)]); continue
                 cell = sorted((w for w in words if n0 <= w[0] < n1 and lo <= w[1] < hi), key=lambda w: (round(w[1] / 2), w[0]))
-                yield number, join(w[4] for w in cell)
+                yield number, re.sub(r'(\s+[.,-]+)+$', '', join([' '.join(w[4] for w in cell)]))  # judged whole: Nil and Na are blanks alone, but parts of real names
 
 
 def sheet_rows(data, c):
@@ -106,7 +108,7 @@ def read(c, folder, other=None):
     for i, (place, name) in enumerate((sheet_rows if c['mode'] == 'sheet' else pdf_rows)(load(c, folder), c)):
         rows += 1
         if c.get('trail') == 'left' and here[i] in there: continue  # still listed later, so the later list has it
-        if not re.search(r'[^\W\d_]{2}', name) or re.search(r'\d{3,}|^(sub ?|grand ?)?total\b', name, re.I): odd += 1; continue
+        if not re.search(r'[^\W\d_]{2}', name) or re.search(r'\d{3,}|^(sub ?|grand ?)?total\b|^x+$', name, re.I): odd += 1; continue
         k = name.upper()
         if k not in seen: seen.add(k); names.append({'n': name[:100], 'p': place, **({'t': 1} if c.get('trail') == 'stayed' and here[i] in there else {})})
     return rows, odd, names

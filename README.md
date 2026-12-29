@@ -10,23 +10,27 @@
 
 <p align="center"><a href="https://github.com/shoggi211/mera-hissa/actions/workflows/test.yml"><img src="https://github.com/shoggi211/mera-hissa/actions/workflows/test.yml/badge.svg?branch=main" alt="Tests"></a></p>
 
-<img src="public/art/trunk.webp" alt="" width="190" align="right">
+### Somewhere in India, your family may own shares nobody remembers.
 
-**Somewhere in India, your family may own shares nobody remembers.** After seven years without a claim, the money moves to a government fund called the IEPF. Getting it back is hard: **55% of the claims processed in the four years to March 2026 were rejected**, and 25% in the last six months of that period. ([EAC-PM Working Paper 49/2026](https://eacpm.gov.in/wp-content/uploads/2026/05/Case-study-on-IEPFA.pdf))
+**₹80,000 to ₹90,000 crore** of forgotten shares and dividends sat in a government fund, the IEPF, in March 2025. Getting it back is hard: **55% of the claims processed in the four years to March 2026 were rejected**, and 25% in the last six months of that period. ([EAC-PM Working Paper 49/2026](https://eacpm.gov.in/wp-content/uploads/2026/05/Case-study-on-IEPFA.pdf))
 
-Mera Hissa (मेरा हिस्सा, "my share") finds the name, works out which match is yours, and gets the claim right before you file it. You can talk to it in your own language, and it talks back. **It never asks for PAN, Aadhaar or bank numbers.**
+**Mera Hissa** (मेरा हिस्सा, "my share") turns that into one conversation. Say a name in your own language. It searches **51 lakh entries**, works out which match is yours, spots what could get the claim rejected, and writes the letter. And it explains every step out loud, in 11 languages.
 
-<p align="center"><img src="docs/lace.svg" alt="" width="100%"></p>
+<p align="center"><img src="docs/numbers.png" alt="51 lakh entries from 677 companies. Search them all by saying a name. 1.37 crore rows of names read, 5,588 published lists opened, 11 languages spoken and written, 0 PAN, Aadhaar or bank numbers asked for." width="100%"></p>
 
-## Watch it work
+**Companies publish these names in thousands of separate files, some of them thousands of pages long.** We read 5,588 of them and put them behind one search box: State Bank of India, TCS, ITC, NTPC, ONGC, Titan, Asian Paints, Britannia, Bajaj Auto and 668 more.
 
-https://github.com/user-attachments/assets/2c7a664f-b580-4c38-a326-fc2653eb9fcc
+<a id="watch-it-work"></a>
+<p align="center"><img src="docs/h-watch.webp" alt="Watch it work" width="100%"></p>
+
+https://github.com/user-attachments/assets/1bcdb301-d07d-4d6d-9acf-09ebb1b52925
 
 <p align="center"><sub>Under two and a half minutes, with sound. The people and lists are made up. Not playing? <a href="https://mera-hissa-production.up.railway.app/demo.mp4">Open it here.</a></sub></p>
 
-<p align="center"><img src="docs/lace.svg" alt="" width="100%"></p>
+<a id="what-it-does"></a>
+<p align="center"><img src="docs/h-does.webp" alt="What it does" width="100%"></p>
 
-## What it does
+<p align="center"><img src="docs/journey.webp" alt="1. Say a name in your own language. 2. Find your match; an old PIN code helps. 3. Check the papers. 4. Get the letter, written and ready. 5. Send it off, and know what comes next." width="100%"></p>
 
 <table>
   <tr>
@@ -51,10 +55,7 @@ https://github.com/user-attachments/assets/2c7a664f-b580-4c38-a326-fc2653eb9fcc
   </tr>
 </table>
 
-<p align="center"><img src="docs/lace.svg" alt="" width="100%"></p>
-
-## Five Sarvam models, one conversation
-
+<a id="five-sarvam-models"></a>
 <p align="center"><img src="docs/flow.png" alt="You speak. Saaras hears it, Sarvam 105B sorts it, Prism compares names, Translate puts it in your language, and Bulbul reads it aloud." width="100%"></p>
 
 | When you | Sarvam | does this | Code |
@@ -75,7 +76,7 @@ https://github.com/user-attachments/assets/2c7a664f-b580-4c38-a326-fc2653eb9fcc
 flowchart LR
   you(["You speak"]) --> saaras["Saaras v4<br/>hears it"]
   saaras --> llm["Sarvam 105B<br/>sorts it into fields"]
-  llm --> code["Ordinary code<br/>47 lakh entries, all the sums"]
+  llm --> code["Ordinary code<br/>51 lakh entries, all the sums"]
   code <--> prism["Prism<br/>how do two names differ?"]
   code --> translate["Translate<br/>10 Indian languages"]
   translate --> bulbul["Bulbul v4<br/>says it back"]
@@ -90,25 +91,26 @@ flowchart LR
 
 </details>
 
-<p align="center"><img src="docs/lace.svg" alt="" width="100%"></p>
+<a id="does-it-work"></a>
+<p align="center"><img src="docs/proof.webp" alt="Does it work? 32,977 of 32,989 names spot-checked were on the page the app gives. 84 of 84 name pairs were right whenever Prism was sure. 45 of 52 matches were confirmed by the PIN code beside them. 15 of 15 spoken clues were understood, in 7 languages." width="100%"></p>
 
-## Does it work?
-
-<p align="center"><img src="docs/numbers.png" alt="47 lakh entries to search by name. 674 companies' lists read. 84 of 84 name pairs right when Prism was sure. 11 languages." width="100%"></p>
+<details>
+<summary><b>What each number means</b></summary>
 
 <table>
-  <tr><td nowrap><b>47,25,861</b></td><td>entries to search, from 674 companies' lists</td></tr>
+  <tr><td nowrap><b>50,99,200</b></td><td>entries to search, from 677 companies' lists</td></tr>
   <tr><td nowrap><b>32,977 of 32,989</b></td><td>names we spot-checked were on the page the app gives</td></tr>
   <tr><td nowrap><b>84 of 84</b></td><td>name pairs were judged right when Prism was sure enough to decide, out of 100 we made up</td></tr>
   <tr><td nowrap><b>45 of 52</b></td><td>matches were confirmed from the PIN code printed beside them. The other seven were a fault in our test or a badly laid-out page</td></tr>
   <tr><td nowrap><b>15 of 15</b></td><td>spoken clues were understood, in 7 languages. These were computer voices, so expect some misses with real people</td></tr>
 </table>
 
+</details>
+
 How each number was measured, and what went wrong along the way: [docs/CHECKS.md](docs/CHECKS.md).
 
-<p align="center"><img src="docs/lace.svg" alt="" width="100%"></p>
-
-## Run it
+<a id="run-it"></a>
+<p align="center"><img src="docs/h-run.webp" alt="Run it yourself" width="100%"></p>
 
 You need Node 20.12 or later and a key from [Indus](https://indus.sarvam.ai). The match check also needs Python 3.
 
@@ -124,7 +126,8 @@ The name lists are not in this repository, because they are lists of real people
 
 `npm test` runs the free checks. `npm run test:names`, `test:voice`, `test:about` and `test:clue` make small paid calls to Sarvam.
 
-## Privacy
+<a id="privacy"></a>
+<p align="center"><img src="docs/h-privacy.webp" alt="Private by design" width="100%"></p>
 
 - We don't save names, recordings, clues or what was said. Errors are logged without them.
 - No cookies, and nothing is stored on the phone. The app remembers your language only while the page is open.
@@ -133,11 +136,10 @@ The name lists are not in this repository, because they are lists of real people
 - The letter goes to WhatsApp only if you tap the button, and you choose who gets it.
 - The API key stays on the server.
 
-## Good to know
+<a id="limits-today"></a>
+<p align="center"><img src="docs/h-limits.webp" alt="Limits today" width="100%"></p>
 
-<img src="public/art/magnifier.webp" alt="" width="150" align="right">
-
-- **It searches 674 companies' lists.** If a name isn't there, the app takes you to the official searches, which cover many more, so there's always a next step.
+- **It searches 677 companies' lists.** If a name isn't there, the app takes you to the official searches, which cover many more, so there's always a next step.
 - **One clue helps find the right person.** Many people share a name. An old PIN code, a town or a father's name helps tell them apart, and the company confirms the match.
 - **Older lists still help.** Money from those years has probably moved to the IEPF, and the app tells you how to ask for it there.
 - **Mutual funds have their own searches.** The app links straight to the official ones.
@@ -145,9 +147,9 @@ The name lists are not in this repository, because they are lists of real people
 
 More detail on all of this: [what we checked](docs/CHECKS.md#known-limits).
 
-<p align="center"><img src="docs/lace.svg" alt="" width="100%"></p>
+<p align="center"><a href="https://mera-hissa-production.up.railway.app"><img src="docs/close.webp" alt="What did your family forget? It takes one name to find out. Try Mera Hissa." width="100%"></a></p>
 
-## Licence
+### Licence
 
 [AGPL-3.0](LICENSE). You can use, change and share this code. If you put your own version online, you must share its code too. PyMuPDF, which reads the company lists, has the same licence.
 

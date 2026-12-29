@@ -240,3 +240,10 @@ test('the row reader finds the right rows in a sheet', async () => {
   assert.equal((await look(f, m, { words: ['delhi'] })).fit, 'blank');
   assert.equal((await look(f, m, { pin: '302001' })).fit, 'no'); // Sunita Sharma Rao is someone else
 });
+
+test('a company is found by the short name in brackets', async () => {
+  const { search } = await import('../lib/lists.js');
+  const lists = [{ id: 'x', company: 'State Bank of India (SBI)', title: 'Sample list', source: '', names: [{ n: 'MEERA PILLAI', p: 4 }] }, { id: 'y', company: 'Example Mills', title: 'Sample list', source: '', names: [{ n: 'MEERA PILLAI', p: 9 }] }];
+  const { results } = await search(lists, 'Pillai Meera', { company: 'SBI' });
+  assert.deepEqual(results.map(r => r.page), [4]);
+});
